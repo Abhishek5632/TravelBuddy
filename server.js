@@ -12,6 +12,9 @@ import { Server as IOServer } from "socket.io";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
+import compression from "compression";
+import rateLimit from "express-rate-limit";
+import { generateTripPlan, PlannerError } from "./ai/tripPlanner.js";
 
 
 dotenv.config();
@@ -79,6 +82,8 @@ const app = express();
 // MIDDLEWARE
 // =====================================================
 
+app.use(compression());
+
 app.use(cors());
 
 app.use(express.json({
@@ -100,7 +105,16 @@ app.use(bodyParser.urlencoded({
 }));
 
 app.use(express.static(
-  path.join(__dirname, "public")
+  path.join(__dirname, "public"),
+  {
+    maxAge: "7d",
+    setHeaders: (res, filePath) => {
+      // HTML must always be revalidated; css/js/images can be cached
+      if (filePath.endsWith(".html")) {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    }
+  }
 ));
 
 
@@ -137,6 +151,7 @@ let otpChallengesCollection;
 let safetyReportsCollection;
 let blockedUsersCollection;
 let sessionsCollection;
+let tripPlansCollection;
 
 
 // =====================================================
@@ -159,6 +174,7 @@ async function connectDB() {
     safetyReportsCollection = db.collection("safetyReports");
     blockedUsersCollection = db.collection("blockedUsers");
     sessionsCollection = db.collection("sessions");
+    tripPlansCollection = db.collection("tripPlans");
 
     console.log(
       "✅ Connected to MongoDB Atlas (travel_bunk)"
@@ -195,6 +211,11 @@ async function connectDB() {
     await sessionsCollection.createIndex({ userId: 1 });
     await blockedUsersCollection.createIndex({ ownerId: 1, blockedId: 1 }, { unique: true });
     await safetyReportsCollection.createIndex({ createdAt: -1 });
+    await tripPlansCollection.createIndex({ userId: 1, createdAt: -1 });
+
+    // speed: used by trip search / profile lookups
+    await usersCollection.createIndex({ "trips.destination": 1 });
+    await usersCollection.createIndex({ createdAt: -1 });
 
 
   } catch (err) {
@@ -1341,7 +1362,7 @@ app.post(
 
                   $regex:
                     new RegExp(
-                      `^${destination}$`,
+                      `^${String(destination).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
                       "i"
                     )
 
@@ -1351,7 +1372,11 @@ app.post(
 
             }
 
+          }, {
+            projection: { firstName: 1, lastName: 1, email: 1, college: 1, img: 1, trips: 1 }
           })
+
+          .limit(60)
 
           .toArray();
 
@@ -1372,8 +1397,9 @@ app.post(
             u.college || "",
 
           img:
-            u.img ||
-            "https://cdn-icons-png.flaticon.com/512/1077/1077114.png",
+            String(u.img || "").startsWith("data:")
+              ? `/api/avatar/${u._id}`
+              : (u.img || DEFAULT_AVATAR),
 
           trips:
             (u.trips || []).filter(
@@ -2397,21 +2423,99 @@ app.get(
 // GET ALL USERS
 // =====================================================
 
+const DEFAULT_AVATAR = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
+
+// Profile photos stored as base64 are served as real, cacheable images
+app.get("/api/avatar/:id", async (req, res) => {
+
+  try {
+
+    if (!ObjectId.isValid(req.params.id)) return res.status(404).end();
+
+    const u = await usersCollection.findOne(
+      { _id: new ObjectId(req.params.id) },
+      { projection: { img: 1 } }
+    );
+
+    const m = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,(.+)$/s.exec(u?.img || "");
+
+    if (!m) return res.redirect(302, DEFAULT_AVATAR);
+
+    res.set({
+      "Content-Type": m[1],
+      "Cache-Control": "public, max-age=86400",
+      "X-Content-Type-Options": "nosniff"
+    });
+
+    res.send(Buffer.from(m[2], "base64"));
+
+  } catch (err) {
+
+    console.error("❌ /api/avatar error:", err.message);
+    res.status(500).end();
+
+  }
+
+});
+
 app.get(
   "/api/get-all-users",
   async (req, res) => {
 
     try {
 
-      const users =
+      // Only public card fields. NEVER return password hashes, Aadhaar,
+      // phone, emergency contact, sessions, etc. from a public endpoint.
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 24, 1), 60);
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
+      const isDataImg = {
+        $eq: [
+          { $substrCP: [{ $toString: { $ifNull: ["$img", ""] } }, 0, 5] },
+          "data:"
+        ]
+      };
+
+      // Aggregation so base64 profile photos never leave the database
+      // (they are served separately, cached, from /api/avatar/:id).
+      const rows =
         await usersCollection
-          .find()
+          .aggregate([
+            { $sort: { _id: -1 } },
+            { $skip: (page - 1) * limit },
+            { $limit: limit + 1 },                    // +1 tells us if there is a next page
+            {
+              $project: {
+                firstName: 1,
+                lastName: 1,
+                email: 1,
+                college: 1,
+                travelStyle: 1,
+                rating: 1,
+                trips: { $slice: [{ $ifNull: ["$trips", []] }, 1] },
+                hasDataImg: isDataImg,
+                img: { $cond: [isDataImg, "", { $ifNull: ["$img", ""] }] }
+              }
+            }
+          ])
           .toArray();
 
+      const hasMore = rows.length > limit;
+
+      const users = rows.slice(0, limit).map(({ hasDataImg, _id, ...u }) => ({
+        ...u,
+        img: hasDataImg ? `/api/avatar/${_id}` : (u.img || DEFAULT_AVATAR)
+      }));
+
+      res.set("Cache-Control", "public, max-age=30");
 
       res.json({
 
         success: true,
+
+        page,
+
+        hasMore,
 
         users
 
@@ -2748,6 +2852,9 @@ app.get(
 
     try {
 
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 30, 1), 60);
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
       const blogs =
         await blogsCollection
 
@@ -2757,6 +2864,10 @@ app.get(
             createdAt:
               -1
           })
+
+          .skip((page - 1) * limit)
+
+          .limit(limit)
 
           .toArray();
 
@@ -3002,6 +3113,9 @@ app.get(
 
     try {
 
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 30, 1), 60);
+      const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
       const photos =
         await photosCollection
 
@@ -3011,6 +3125,10 @@ app.get(
             createdAt:
               -1
           })
+
+          .skip((page - 1) * limit)
+
+          .limit(limit)
 
           .toArray();
 
@@ -3215,6 +3333,116 @@ app.get("/api/safety-profile", authenticateToken, async (req, res) => {
 });
 
 // =====================================================
+// AI TRIP PLANNER
+// =====================================================
+
+const planLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 15,                                   // 15 plans / hour / user
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => String(req.user?.userId || req.ip),
+  message: {
+    success: false,
+    message: "Too many plan requests. Please try again in a while."
+  }
+});
+
+app.post(
+  "/api/plan-trip",
+  authenticateToken,
+  planLimiter,
+  async (req, res) => {
+
+    try {
+
+      const result = await generateTripPlan(req.body);
+
+      // save so the user can reopen it later (not for refinements of unsaved plans)
+      let planId = null;
+      try {
+        const saved = await tripPlansCollection.insertOne({
+          userId: req.user.userId,
+          request: result.input,
+          plan: result.plan,
+          createdAt: new Date()
+        });
+        planId = saved.insertedId;
+      } catch (saveErr) {
+        console.error("⚠️ Could not save trip plan:", saveErr.message);
+      }
+
+      res.json({ success: true, planId, ...result });
+
+    } catch (err) {
+
+      if (err instanceof PlannerError) {
+        return res.status(err.status).json({ success: false, message: err.message });
+      }
+
+      console.error("❌ /api/plan-trip error:", err);
+      res.status(500).json({ success: false, message: "Server error" });
+
+    }
+
+  }
+);
+
+app.get(
+  "/api/trip-plans",
+  authenticateToken,
+  async (req, res) => {
+
+    try {
+
+      const plans = await tripPlansCollection
+        .find({ userId: req.user.userId })
+        .sort({ createdAt: -1 })
+        .limit(20)
+        .toArray();
+
+      res.json({ success: true, plans });
+
+    } catch (err) {
+
+      console.error("❌ /api/trip-plans error:", err);
+      res.status(500).json({ success: false, message: "Server error" });
+
+    }
+
+  }
+);
+
+app.delete(
+  "/api/trip-plans/:id",
+  authenticateToken,
+  async (req, res) => {
+
+    try {
+
+      if (!ObjectId.isValid(req.params.id)) {
+        return res.status(400).json({ success: false, message: "Invalid id" });
+      }
+
+      await tripPlansCollection.deleteOne({
+        _id: new ObjectId(req.params.id),
+        userId: req.user.userId
+      });
+
+      res.json({ success: true });
+
+    } catch (err) {
+
+      console.error("❌ delete trip plan error:", err);
+      res.status(500).json({ success: false, message: "Server error" });
+
+    }
+
+  }
+);
+
+
+// =====================================================
 // PING
 // =====================================================
 
@@ -3257,6 +3485,8 @@ const pages = [
   "chatbot",
 
   "trips",
+
+  "trip-planner",
 
   "companion-profile",
 

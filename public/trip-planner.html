@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trip Planner | TravelBuddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#f4f9f9;color:#2D3436;line-height:1.6}
+a{text-decoration:none;color:inherit}
+.navbar{background:rgba(255,255,255,.95);position:fixed;top:0;width:100%;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.nav-container{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;height:70px}
+.nav-logo h2{color:#00BFA6;font-size:1.7rem;font-weight:700}
+.nav-menu{display:flex;gap:1.5rem;list-style:none}
+.nav-menu a{font-weight:500}.nav-menu a:hover{color:#00BFA6}
+.hero{background:linear-gradient(135deg,#00BFA6,#FDCB6E);padding:120px 20px 60px;text-align:center;color:#fff;border-bottom-left-radius:40px;border-bottom-right-radius:40px}
+.hero h1{font-size:2.4rem;font-weight:700}.hero p{opacity:.95}
+.wrap{max-width:1100px;margin:-30px auto 60px;padding:0 16px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 25px rgba(0,0,0,.08);padding:24px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px}
+input,select{width:100%;padding:10px 12px;border:1px solid #d9e2e2;border-radius:10px;font:inherit}
+input:focus,select:focus{outline:2px solid #00BFA6;border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip input{display:none}
+.chip span{display:inline-block;padding:6px 14px;border:1px solid #d9e2e2;border-radius:999px;cursor:pointer;font-size:.85rem;user-select:none}
+.chip input:checked+span{background:#00BFA6;border-color:#00BFA6;color:#fff}
+.btn{background:#00BFA6;color:#fff;border:0;padding:12px 26px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#009e8c}.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:#fff;color:#00BFA6;border:1px solid #00BFA6}
+.error{background:#ffe9e9;color:#b00020;padding:10px 14px;border-radius:10px;margin-top:12px;display:none}
+.warn{background:#fff6dd;color:#8a6100;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+.bar{height:14px;background:#e6efef;border-radius:99px;overflow:hidden;margin:8px 0}
+.bar>div{height:100%;background:#00BFA6;transition:width .4s}
+.bar.over>div{background:#e5484d}
+.stats{display:flex;flex-wrap:wrap;gap:18px;font-size:.9rem}
+.stats b{font-size:1.1rem}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px}
+.tab{padding:8px 18px;border-radius:999px;border:1px solid #d9e2e2;background:#fff;cursor:pointer;white-space:nowrap;font:inherit}
+.tab.active{background:#2D3436;color:#fff;border-color:#2D3436}
+.item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #eef3f3}
+.item:last-child{border-bottom:0}
+.time{min-width:56px;font-weight:600;color:#00897b}
+.badge{font-size:.72rem;padding:2px 8px;border-radius:99px;background:#e0f7f3;color:#00796b;margin-left:6px;text-transform:capitalize}
+.badge.food{background:#fff1d6;color:#9a6200}.badge.stay{background:#e8e6ff;color:#4a3fb5}.badge.transport{background:#eee;color:#555}
+.cost{margin-left:auto;font-weight:600;white-space:nowrap}
+.note{font-size:.85rem;color:#636e72}
+.unv{font-size:.72rem;color:#b36b00}
+#map{height:300px;border-radius:14px;margin-bottom:14px}
+.split{display:grid;grid-template-columns:1fr;gap:22px}
+.saved{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef3f3;font-size:.9rem}
+.saved button{background:none;border:0;cursor:pointer;color:#00897b;font:inherit}
+.saved button.del{color:#b00020}
+.spin{display:none;text-align:center;padding:30px;color:#636e72}
+</style>
+</head>
+<body>
+<nav class="navbar"><div class="nav-container">
+  <a class="nav-logo" href="/"><h2>TravelBuddy</h2></a>
+  <ul class="nav-menu"><li><a href="/">Home</a></li><li><a href="find-companion.html">Companions</a></li><li><a href="blog.html">Blog</a></li></ul>
+</div></nav>
+
+<header class="hero">
+  <h1>✨ AI Trip Planner</h1>
+  <p>Tell us your budget and interests — get a day-by-day plan with real places, food and stays.</p>
+</header>
+
+<main class="wrap">
+  <form class="card" id="form">
+    <div class="grid">
+      <div><label for="destination">Destination</label><input id="destination" required maxlength="80" placeholder="e.g. Goa, Manali, Jaipur"></div>
+      <div><label for="days">Days</label><input id="days" type="number" min="1" max="14" value="3" required></div>
+      <div><label for="budget">Total budget (₹)</label><input id="budget" type="number" min="500" step="100" value="15000" required></div>
+      <div><label for="travelers">Travelers</label><input id="travelers" type="number" min="1" max="20" value="2" required></div>
+      <div><label for="pace">Pace</label>
+        <select id="pace"><option value="relaxed">Relaxed</option><option value="balanced" selected>Balanced</option><option value="packed">Packed</option></select></div>
+      <div><label for="diet">Food preference</label>
+        <select id="diet"><option value="">Anything</option><option>Vegetarian</option><option>Vegan</option><option>Non-vegetarian</option><option>Jain</option></select></div>
+    </div>
+    <label style="margin-top:16px">Interests</label>
+    <div class="chips" id="chips"></div>
+    <div style="margin-top:20px"><button class="btn" id="go" type="submit">Plan my trip</button></div>
+    <div class="error" id="err"></div>
+  </form>
+
+  <div class="spin" id="spin">⏳ Building your itinerary… this can take 15–30 seconds.</div>
+
+  <section id="result" style="display:none">
+    <div class="card" id="budgetCard"></div>
+    <div class="split">
+      <div class="card">
+        <div class="tabs" id="tabs"></div>
+        <div id="map"></div>
+        <div id="items"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px">💡 Tips</h3><ul id="tips" style="padding-left:20px"></ul>
+        <h3 style="margin:18px 0 8px">Refine this plan</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input id="refine" style="flex:1;min-width:220px" maxlength="300" placeholder='e.g. "make day 2 cheaper" or "add more street food"'>
+          <button class="btn ghost" id="refineBtn" type="button">Update plan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="card" id="savedCard" style="display:none"><h3 style="margin-bottom:8px">Your saved plans</h3><div id="saved"></div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const token = localStorage.getItem("token");
+if (!token) { alert("Please log in first."); location.href = "signin.html"; }
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+const INTERESTS = ["food","nature","culture","adventure","nightlife","shopping","relaxation","history","photography"];
+$("chips").innerHTML = INTERESTS.map(i =>
+  `<label class="chip"><input type="checkbox" value="${i}"><span>${i[0].toUpperCase()+i.slice(1)}</span></label>`).join("");
+
+let current = null;   // { input, plan }
+let activeDay = 0, map, layer;
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token } });
+  if (res.status === 401 || res.status === 403) { localStorage.removeItem("token"); location.href = "signin.html"; throw new Error("auth"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) throw new Error(data.message || "Something went wrong");
+  return data;
+}
+
+function readForm() {
+  return {
+    destination: $("destination").value.trim(),
+    days: Number($("days").value),
+    budget: Number($("budget").value),
+    travelers: Number($("travelers").value),
+    pace: $("pace").value,
+    diet: $("diet").value,
+    interests: [...document.querySelectorAll("#chips input:checked")].map(i => i.value)
+  };
+}
+
+async function run(body, btn) {
+  $("err").style.display = "none";
+  btn.disabled = true; $("spin").style.display = "block";
+  try {
+    const data = await api("/api/plan-trip", { method: "POST", body: JSON.stringify(body) });
+    current = data; activeDay = 0;
+    render(); loadSaved();
+    $("result").style.display = "block";
+    $("result").scrollIntoView({ behavior: "smooth" });
+  } catch (e) {
+    if (e.message !== "auth") { $("err").textContent = e.message; $("err").style.display = "block"; }
+  } finally { btn.disabled = false; $("spin").style.display = "none"; }
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); run(readForm(), $("go")); });
+$("refineBtn").addEventListener("click", () => {
+  const instruction = $("refine").value.trim();
+  if (!instruction || !current) return;
+  run({ ...current.input, instruction, previousPlan: current.plan }, $("refineBtn"));
+  $("refine").value = "";
+});
+
+function render() {
+  const p = current.plan, pct = Math.min(100, p.totalCost / p.budget * 100);
+  const b = p.breakdown;
+  $("budgetCard").innerHTML = `
+    ${p.overBudget ? `<div class="warn">⚠️ This plan is ${inr(p.totalCost - p.budget)} over your budget. Try refining: "make it cheaper".</div>` : ""}
+    ${!p.groundedInRealPlaces ? `<div class="warn">We couldn't load a verified places list for this destination, so suggestions come from general knowledge — double-check names and prices.</div>` : ""}
+    <p>${esc(p.summary)}</p>
+    <div class="bar ${p.overBudget ? "over" : ""}"><div style="width:${pct}%"></div></div>
+    <div class="stats">
+      <span>Estimated total <b>${inr(p.totalCost)}</b> of ${inr(p.budget)}</span>
+      <span>🏞 Sights <b>${inr(b.sight)}</b></span><span>🍽 Food <b>${inr(b.food)}</b></span>
+      <span>🛏 Stay <b>${inr(b.stay)}</b></span><span>🚌 Transport <b>${inr(b.transport)}</b></span>
+    </div>
+    <p class="note" style="margin-top:6px">Costs are estimates for the whole group, not live prices.</p>`;
+  $("tips").innerHTML = p.tips.map(t => `<li>${esc(t)}</li>`).join("");
+  $("tabs").innerHTML = p.days.map((d, i) =>
+    `<button class="tab ${i === activeDay ? "active" : ""}" data-i="${i}">Day ${d.day}</button>`).join("");
+  $("tabs").querySelectorAll(".tab").forEach(t => t.onclick = () => { activeDay = +t.dataset.i; render(); });
+  const day = p.days[activeDay];
+  $("items").innerHTML = `<h3 style="margin-bottom:6px">${esc(day.title)} · ${inr(day.dayCost)}</h3>` +
+    day.items.map(it => `
+      <div class="item"><div class="time">${esc(it.time)}</div>
+        <div><b>${esc(it.name)}</b><span class="badge ${esc(it.type)}">${esc(it.type)}</span>
+          ${it.verified ? "" : `<span class="unv"> · unverified</span>`}
+          <div class="note">${esc(it.note)}</div></div>
+        <div class="cost">${it.estCost ? inr(it.estCost) : "Free"}</div></div>`).join("");
+  drawMap(day);
+}
+
+function drawMap(day) {
+  const pts = day.items.filter(i => i.lat != null);
+  $("map").style.display = pts.length && window.L ? "block" : "none";
+  if (!pts.length || !window.L) return;
+  if (!map) {
+    map = L.map("map");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+  }
+  layer && layer.remove();
+  layer = L.layerGroup(pts.map((p, i) => L.marker([p.lat, p.lng]).bindPopup(`${i + 1}. ${esc(p.name)}`))).addTo(map);
+  map.fitBounds(pts.map(p => [p.lat, p.lng]), { padding: [30, 30], maxZoom: 15 });
+  setTimeout(() => map.invalidateSize(), 50);
+}
+
+async function loadSaved() {
+  try {
+    const { plans } = await api("/api/trip-plans");
+    $("savedCard").style.display = plans.length ? "block" : "none";
+    $("saved").innerHTML = plans.map(p => `
+      <div class="saved"><span>${esc(p.request.destination)} · ${p.request.days}d · ${inr(p.request.budget)}
+        <span class="note">(${new Date(p.createdAt).toLocaleDateString()})</span></span>
+        <span><button data-open="${p._id}">Open</button><button class="del" data-del="${p._id}">Delete</button></span></div>`).join("");
+    $("saved").querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+      const p = plans.find(x => x._id === b.dataset.open);
+      current = { input: p.request, plan: p.plan }; activeDay = 0; render();
+      $("result").style.display = "block"; $("result").scrollIntoView({ behavior: "smooth" });
+    });
+    $("saved").querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      await api("/api/trip-plans/" + b.dataset.del, { method: "DELETE" }); loadSaved();
+    });
+  } catch (e) { /* non-critical */ }
+}
+loadSaved();
+</script>
+</body>
+</html>

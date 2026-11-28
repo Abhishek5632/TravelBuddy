@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Find Your Travel Companion | TravelBuddy</title>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
@@ -274,6 +276,12 @@ footer.footer {
     }
 
 
+    /* skeleton loading cards */
+    .skeleton { min-height: 230px; background: linear-gradient(90deg,#fff 25%,#eef3f3 50%,#fff 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    #loadMore { display:none; margin: 0 auto 40px; padding: 12px 30px; border:2px solid #00BFA6; border-radius:12px; background:#fff; color:#00BFA6; font:600 1rem Poppins,sans-serif; cursor:pointer; }
+    #loadMore:disabled { opacity:.6; cursor:wait; }
+
     /* FOOTER */
     .footer {
       background:#2D3436;
@@ -452,6 +460,7 @@ footer.footer {
 </p>
 
 <div id="resultsContainer"></div>
+<button id="loadMore">Load more travellers</button>
 
 
 <!-- FOOTER -->
@@ -537,54 +546,97 @@ if (!user) {
   window.location.href = "signin.html";
 }
 
-const baseURL = window.location.hostname === "localhost"
-  ? "http://localhost:5001"
-  : "https://travelbuddy-hluu.onrender.com";
+// same server serves the page and the API, so use relative URLs
+const baseURL = "";
 
 const container = document.getElementById("resultsContainer");
 const noResults = document.getElementById("noResults");
+const loadMoreBtn = document.getElementById("loadMore");
 
-function renderUsers(users) {
-  container.innerHTML = "";
+const DEFAULT_IMG = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
+const PAGE_SIZE = 24;
+const CACHE_KEY = "tb_companions_p1";
 
-  users.forEach(u => {
-    const trip = u.trips?.[0] || { date: "N/A", destination: "Not Added" };
-    const img = u.img || "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    container.innerHTML += `
-      <div class="card">
-        <img class="profile-pic" src="${img}">
-        <h2>${u.firstName} ${u.lastName}</h2>
-        <p><b>College:</b> ${u.college || "Not shared"}</p>
-        <p><b>Date:</b> ${trip.date}</p>
-        <p><b>Destination:</b> ${trip.destination}</p>
+function cardHTML(u) {
+  const trip = u.trips?.[0] || { date: "N/A", destination: "Not Added" };
+  const img = u.img || DEFAULT_IMG;
+  const link = `companion-profile.html?email=${encodeURIComponent(u.email)}`;
+  return `
+    <div class="card">
+      <img class="profile-pic" src="${esc(img)}" width="90" height="90" loading="lazy" decoding="async" alt="">
+      <h2>${esc(u.firstName)} ${esc(u.lastName)}</h2>
+      <p><b>College:</b> ${esc(u.college || "Not shared")}</p>
+      <p><b>Date:</b> ${esc(trip.date)}</p>
+      <p><b>Destination:</b> ${esc(trip.destination)}</p>
+      <a class="view-btn" href="${link}">View Profile</a>
+      <a class="connect-btn" href="${link}">Connect</a>
+    </div>`;
+}
 
-        <a class="view-btn" href="companion-profile.html?email=${encodeURIComponent(u.email)}">View Profile</a>
-       <a class="connect-btn" href="companion-profile.html?email=${encodeURIComponent(u.email)}">Connect</a>
-      </div>
-    `;
-  });
+// build the HTML once and touch the DOM once (the old += loop re-parsed everything every time)
+function renderUsers(users, append = false) {
+  const html = users.map(cardHTML).join("");
+  if (append) container.insertAdjacentHTML("beforeend", html);
+  else container.innerHTML = html;
+}
+
+function showSkeletons(n = 6) {
+  container.innerHTML = '<div class="card skeleton"></div>'.repeat(n);
+}
+
+let page = 1;
+
+async function loadPage(p) {
+  const res = await fetch(`${baseURL}/api/get-all-users?page=${p}&limit=${PAGE_SIZE}`);
+  const data = await res.json();
+  if (!data.success) throw new Error("bad response");
+  return data;
 }
 
 window.addEventListener("load", async () => {
-  noResults.style.display = "block";
-  noResults.textContent = "Loading travellers...";
+  // 1) show last visit's cards instantly (if any), 2) refresh from the server
+  let hadCache = false;
+  try {
+    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+    if (cached?.users?.length) { renderUsers(cached.users); hadCache = true; }
+  } catch (e) {}
+
+  if (!hadCache) { noResults.style.display = "none"; showSkeletons(); }
 
   try {
-    const res = await fetch(`${baseURL}/api/get-all-users`);
-    const data = await res.json();
+    const data = await loadPage(1);
+    noResults.style.display = "none";
 
-    if (data.success && data.users.length > 0) {
-      noResults.style.display = "none";
+    if (data.users.length > 0) {
       renderUsers(data.users);
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+      loadMoreBtn.style.display = data.hasMore ? "block" : "none";
     } else {
+      container.innerHTML = "";
       noResults.style.display = "block";
       noResults.textContent = "No travelers found 😔";
     }
-
   } catch (err) {
-    noResults.textContent = "Unable to connect to server.";
+    if (!hadCache) {
+      container.innerHTML = "";
+      noResults.style.display = "block";
+      noResults.textContent = "Unable to connect to server. If the site was idle, wait ~30 seconds and refresh.";
+    }
   }
+});
+
+loadMoreBtn.addEventListener("click", async () => {
+  loadMoreBtn.disabled = true;
+  try {
+    const data = await loadPage(++page);
+    renderUsers(data.users, true);
+    loadMoreBtn.style.display = data.hasMore ? "block" : "none";
+  } catch (e) {
+    page--; alert("Could not load more. Please try again.");
+  } finally { loadMoreBtn.disabled = false; }
 });
 
 async function searchTrips() {
@@ -597,7 +649,9 @@ async function searchTrips() {
   }
 
   container.innerHTML = "";
+  loadMoreBtn.style.display = "none";
   noResults.style.display = "none";
+  showSkeletons(3);
 
   try {
     const res = await fetch(`${baseURL}/api/find-users-by-trip`, {
@@ -611,11 +665,13 @@ async function searchTrips() {
     if (data.success && data.users.length > 0) {
       renderUsers(data.users);
     } else {
+      container.innerHTML = "";
       noResults.style.display = "block";
       noResults.textContent = "No travelers found 😔";
     }
 
   } catch (err) {
+    container.innerHTML = "";
     noResults.style.display = "block";
     noResults.textContent = "Error reaching server.";
   }
