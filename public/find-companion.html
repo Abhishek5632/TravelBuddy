@@ -20,138 +20,25 @@
       font-family: "Poppins", sans-serif;
       background: #F4F9F9;
       color: #2D3436;
-    }
-    body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-#resultsContainer {
-  min-height: 300px;
-}
-
-footer.footer {
-  margin-top: auto;
-}
-
-
-    /* =====================================================
-        LUXURY NAVBAR (Your Option A)
-    ===================================================== */
-    .tb-navbar {
-      width: 100%;
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 10000;
-      padding: 12px 0;
-      background: linear-gradient(135deg, #00BFA6, #00D2A6, #00E3A0);
-      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.18);
-      animation: gradientMove 6s infinite alternate ease-in-out;
-    }
-
-    @keyframes gradientMove {
-      0% { background: linear-gradient(135deg, #00BFA6, #00D2A6, #00E3A0); }
-      100% { background: linear-gradient(135deg, #00E3A0, #00D2A6, #00BFA6); }
-    }
-
-    .tb-nav-container {
-      max-width: 1250px;
-      margin: auto;
-      padding: 0 24px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .tb-logo {
-      font-size: 1.9rem;
-      font-weight: 700;
-      color: white;
-    }
-
-    .tb-links {
-      display: flex;
-      align-items: center;
-      gap: 30px;
-    }
-
-    .tb-links a {
-      color: white;
-      font-weight: 500;
-      transition: 0.2s;
-    }
-    .tb-links a:hover {
-      opacity: 0.8;
-      transform: translateY(-2px);
-    }
-
-    .tb-right { display: flex; align-items: center; gap: 14px; }
-    .tb-burger { display: none; font-size: 1.9rem; color: white; cursor: pointer; }
-
-    .tb-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      position: relative;
-      color: white;
-    }
-    .tb-profile img {
-      width: 42px; height: 42px;
-      border-radius: 50%;
-      border: 2px solid white;
-      object-fit: cover;
-    }
-
-    .tb-dropdown {
-      position: absolute;
-      top: 58px; right: 0;
-      background: white; width: 180px;
-      border-radius: 12px; overflow: hidden;
-      display: none;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
-    }
-    .tb-dropdown a {
-      padding: 12px 15px;
-      display: block;
-      font-weight: 500;
-      color: #333;
-    }
-    .tb-dropdown a:hover {
-      background: linear-gradient(135deg, #00BFA6, #FDCB6E);
-      color: white;
-    }
-
-    .tb-mobile-menu {
-      display: none;
       flex-direction: column;
-      background: white;
-      width: 100%;
-      padding: 20px 0;
-      text-align: center;
-      gap: 6px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
-    }
-    .tb-mobile-menu a {
-      padding: 12px 0;
-      color: #00BFA6;
-      border-bottom: 1px solid #eee;
-      font-weight: 600;
+      min-height: 100vh;
     }
 
-    @media(max-width:900px){
-      .tb-links { display: none; }
-      .tb-burger { display: block; }
+    #resultsContainer {
+      min-height: 300px;
+    }
+
+    footer.footer {
+      margin-top: auto;
     }
 
     /* =====================================================
-        HERO
+       HERO
     ===================================================== */
     .page-hero {
       margin-top: 0;
-      padding: 150px 20px 80px;
+      padding: 132px 20px 84px;
       background: linear-gradient(135deg, #00BFA6, #FDCB6E);
       text-align: center;
       color: white;
@@ -160,8 +47,14 @@ footer.footer {
     .page-hero h1 {
       font-size: 3rem;
       font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 10px;
     }
 
+    .page-hero p {
+      font-size: 1.05rem;
+      opacity: 0.96;
+    }
 
     /* =====================================================
        SEARCH AREA
@@ -170,78 +63,116 @@ footer.footer {
       background: white;
       padding: 25px;
       border-radius: 14px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-      max-width: 800px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      max-width: 860px;
       margin: -35px auto 40px;
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       flex-wrap: wrap;
     }
-    .search-box input {
-      padding: 10px 15px;
-      border: 1.8px solid #ccc;
-      border-radius: 10px;
-      font-size: 15px;
-      outline: none;
-      transition: 0.3s;
+
+    .search-box label {
+      font-weight: 500;
+      color: #2D3436;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .search-box input:focus {
+
+    .search-box input[type="date"],
+    .search-box input[type="text"] {
+      padding: 10px 15px;
+      border: 1.8px solid #d5e2e2;
+      border-radius: 10px;
+      font-family: "Poppins", sans-serif;
+      font-size: 14.5px;
+      color: #2D3436;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    .search-box input[type="date"]:focus,
+    .search-box input[type="text"]:focus {
       border-color: #00BFA6;
-      box-shadow: 0 0 5px #00bfa666;
+      box-shadow: 0 0 0 3px rgba(0, 191, 166, 0.16);
     }
 
     .search-box button {
       padding: 10px 22px;
       border: none;
       border-radius: 10px;
-      background: #00BFA6;
+      background: linear-gradient(135deg, #00BFA6, #00D2A6);
       color: white;
+      font-family: "Poppins", sans-serif;
       font-weight: 600;
+      font-size: 14.5px;
       cursor: pointer;
-      transition: 0.3s;
-    }
-    .search-box button:hover {
-      transform: scale(1.05);
+      transition: 0.25s;
+      box-shadow: 0 4px 14px rgba(0, 191, 166, 0.25);
     }
 
+    .search-box button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 191, 166, 0.35);
+    }
+
+    .women-filter {
+      margin-left: auto;
+      font-weight: 600 !important;
+      color: #2D3436;
+      cursor: pointer;
+    }
+
+    .women-filter input[type="checkbox"] {
+      accent-color: #00BFA6;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
 
     /* =====================================================
        USER CARD DESIGN
     ===================================================== */
     #resultsContainer {
       max-width: 1250px;
-      margin: 60px auto;
+      width: 100%;
+      margin: 50px auto;
       padding: 20px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 40px;
+      gap: 42px;
     }
 
     .card {
       background: white;
       border-radius: 16px;
-      padding-top: 70px;
+      padding-top: 66px;
       position: relative;
       text-align: center;
-      padding-bottom: 25px;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      padding-left: 18px;
+      padding-right: 18px;
+      padding-bottom: 24px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
       transition: 0.25s;
     }
+
     .card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
     }
 
     .profile-pic {
-      width: 90px; height: 90px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       border: 4px solid white;
       object-fit: cover;
       position: absolute;
-      top: -45px; left: 50%;
+      top: -45px;
+      left: 50%;
       transform: translateX(-50%);
-      box-shadow: 0 5px 18px rgba(0,0,0,0.15);
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
       background: white;
     }
 
@@ -249,434 +180,412 @@ footer.footer {
       font-size: 1.2rem;
       font-weight: 700;
       color: #00BFA6;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
 
     .card p {
       font-size: 0.92rem;
       color: #444;
-      margin: 3px 0;
+      margin: 4px 0;
     }
 
-    .view-btn, .connect-btn {
-      margin-top: 12px;
+    .view-btn,
+    .connect-btn {
+      margin-top: 14px;
+      margin-inline: 4px;
       padding: 10px 18px;
       border-radius: 10px;
       border: 2px solid #00BFA6;
       background: white;
       font-weight: 600;
+      font-size: 0.9rem;
       color: #00BFA6;
       cursor: pointer;
       display: inline-block;
-      transition: 0.3s;
+      transition: 0.25s;
     }
-    .view-btn:hover, .connect-btn:hover {
+
+    .view-btn:hover,
+    .connect-btn:hover {
       background: #00BFA6;
       color: white;
     }
 
+    /* Skeleton loading cards */
+    .skeleton {
+      min-height: 230px;
+      background: linear-gradient(90deg, #fff 25%, #eef3f3 50%, #fff 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+    }
 
-    /* skeleton loading cards */
-    .skeleton { min-height: 230px; background: linear-gradient(90deg,#fff 25%,#eef3f3 50%,#fff 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
-    @keyframes shimmer { to { background-position: -200% 0; } }
-    #loadMore { display:none; margin: 0 auto 40px; padding: 12px 30px; border:2px solid #00BFA6; border-radius:12px; background:#fff; color:#00BFA6; font:600 1rem Poppins,sans-serif; cursor:pointer; }
-    #loadMore:disabled { opacity:.6; cursor:wait; }
+    @keyframes shimmer {
+      to { background-position: -200% 0; }
+    }
+
+    #loadMore {
+      display: none;
+      margin: 0 auto 40px;
+      padding: 12px 30px;
+      border: 2px solid #00BFA6;
+      border-radius: 12px;
+      background: #fff;
+      color: #00BFA6;
+      font: 600 1rem "Poppins", sans-serif;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    #loadMore:hover:not(:disabled) {
+      background: #00BFA6;
+      color: #fff;
+    }
+
+    #loadMore:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
 
     /* FOOTER */
     .footer {
-      background:#2D3436;
-      color:white;
-      text-align:center;
-      padding:3rem 20px;
+      background: #2D3436;
+      color: white;
+      text-align: center;
+      padding: 3rem 20px;
       margin-top: 40px;
     }
-/* ===============================
-   RESPONSIVE FIXS
-================================ */
 
-/* Tablets */
-@media (max-width: 1024px) {
-  .page-hero h1 {
-    font-size: 2.4rem;
-  }
+    .footer h3 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      color: #00E3A0;
+    }
 
-  .search-box {
-    max-width: 90%;
-    gap: 12px;
-  }
+    /* ===============================
+       RESPONSIVE FIXES
+    ================================ */
 
-  #resultsContainer {
-    gap: 30px;
-    padding: 15px;
-  }
-}
+    /* Tablets */
+    @media (max-width: 1024px) {
+      .page-hero h1 {
+        font-size: 2.4rem;
+      }
 
-/* Mobile */
-@media (max-width: 768px) {
+      .search-box {
+        max-width: 90%;
+        gap: 12px;
+      }
 
-  /* Navbar */
-  .tb-nav-container {
-    padding: 0 16px;
-  }
+      #resultsContainer {
+        gap: 32px;
+        padding: 15px;
+      }
+    }
 
-  .tb-logo {
-    font-size: 1.6rem;
-  }
+    /* Mobile */
+    @media (max-width: 768px) {
+      .page-hero {
+        padding: 110px 16px 70px;
+      }
 
-  /* Hero */
-  .page-hero {
-    padding: 120px 16px 70px;
-  }
+      .page-hero h1 {
+        font-size: 2rem;
+      }
 
-  .page-hero h1 {
-    font-size: 2rem;
-  }
+      .page-hero p {
+        font-size: 0.95rem;
+      }
 
-  .page-hero p {
-    font-size: 0.95rem;
-  }
+      .search-box {
+        flex-direction: column;
+        align-items: stretch;
+        margin: -30px 16px 40px;
+      }
 
-  /* Search box */
-  .search-box {
-    flex-direction: column;
-    align-items: stretch;
-    margin: -30px 16px 40px;
-  }
+      .women-filter {
+        margin-left: 0;
+        margin-top: 4px;
+      }
 
-  .search-box label {
-    font-size: 0.85rem;
-  }
+      .search-box label {
+        font-size: 0.9rem;
+      }
 
-  .search-box input,
-  .search-box button {
-    width: 100%;
-  }
+      .search-box input,
+      .search-box button {
+        width: 100%;
+      }
 
-  /* Cards */
-  #resultsContainer {
-    grid-template-columns: 1fr;
-    gap: 28px;
-    margin: 40px auto;
-  }
+      #resultsContainer {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        margin: 40px auto;
+      }
 
-  .card {
-    padding-top: 60px;
-  }
+      .card {
+        padding-top: 60px;
+      }
 
-  .profile-pic {
-    width: 80px;
-    height: 80px;
-    top: -40px;
-  }
+      .profile-pic {
+        width: 80px;
+        height: 80px;
+        top: -40px;
+      }
 
-  .card h2 {
-    font-size: 1.1rem;
-  }
+      .card h2 {
+        font-size: 1.1rem;
+      }
 
-  .card p {
-    font-size: 0.9rem;
-  }
+      .card p {
+        font-size: 0.9rem;
+      }
 
-  .view-btn,
-  .connect-btn {
-    width: 85%;
-    margin: 8px auto 0;
-    display: block;
-  }
+      .view-btn,
+      .connect-btn {
+        width: 85%;
+        margin: 8px auto 0;
+        display: block;
+      }
 
-  /* Footer */
-  .footer {
-    padding: 2.2rem 16px;
-    font-size: 0.9rem;
-  }
-}
+      .footer {
+        padding: 2.2rem 16px;
+        font-size: 0.9rem;
+      }
+    }
 
-/* Small Mobile */
-@media (max-width: 420px) {
+    /* Small Mobile */
+    @media (max-width: 420px) {
+      .page-hero h1 {
+        font-size: 1.7rem;
+      }
 
-  .page-hero h1 {
-    font-size: 1.7rem;
-  }
+      .card {
+        padding-bottom: 20px;
+      }
+    }
+  </style>
 
-  .tb-logo {
-    font-size: 1.4rem;
-  }
+  <script src="navbar.js" defer onerror="document.body.insertAdjacentHTML('afterbegin','<div style=&quot;position:fixed;top:0;left:0;right:0;z-index:9999;background:#d32f2f;color:#fff;padding:14px;text-align:center;font:600 14px sans-serif&quot;>navbar.js was not found. Copy it into the public/ folder and refresh.</div>')"></script>
 
-  .card {
-    padding-bottom: 20px;
-  }
-}
-
+  <style id="navbar-theme">
+    .tbn { background: linear-gradient(135deg, #00BFA6, #00D2A6, #00E3A0) !important; box-shadow: 0 6px 25px rgba(0, 0, 0, .15) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; height: 72px !important; }
+    .tbn-logo { color: #fff !important; font-size: 1.9rem !important; }
+    .tbn-link, .tbn-me, .tbn-login { color: #fff !important; }
+    .tbn-link:hover, .tbn-item.open > .tbn-link { background: none !important; opacity: .85; }
+    .tbn-link.active { box-shadow: inset 0 -3px 0 #fff !important; }
+    .tbn-ai { background: rgba(255, 255, 255, .2) !important; }
+    .tbn-badge { background: #FDCB6E !important; color: #5d4300 !important; }
+    .tbn-sos { background: #fff !important; color: #d32f2f !important; border: 0 !important; box-shadow: 0 3px 12px rgba(0, 0, 0, .18); }
+    .tbn-sos:hover, .tbn-sos.active { background: #d32f2f !important; color: #fff !important; }
+    .tbn-signup { background: #fff !important; color: #00897b !important; box-shadow: 0 3px 12px rgba(0, 0, 0, .15) !important; }
+    .tbn-me img { border: 2px solid #fff !important; width: 42px !important; height: 42px !important; }
+    .tbn-me:hover, .tbn-item.open > .tbn-me { background: none !important; }
+    .tbn-dd:hover { background: linear-gradient(135deg, #00BFA6, #FDCB6E) !important; color: #fff !important; }
+    .tbn-burger span, .tbn-burger::before, .tbn-burger::after { background: #fff !important; }
+    .tbn-drawer { top: 72px !important; }
   </style>
 </head>
 <body>
 
-<!-- LUXURY NAVBAR -->
-<nav class="tb-navbar">
-  <div class="tb-nav-container">
-    <div class="tb-logo">TravelBuddy</div>
+  <!-- HERO -->
+  <section class="page-hero">
+    <h1>Find Your Travel Companion</h1>
+    <p>Connect with fellow travelers and make your journeys memorable!</p>
+  </section>
 
-    <div class="tb-links">
-      <a href="index.html">Home</a>
-      <a href="find-companion.html">Find Companion</a>
-      <a href="explore.html">Add Trip</a>
-      <a href="blog.html">Community</a>
+  <!-- SEARCH AREA -->
+  <section class="search-section">
+    <div class="search-box">
+      <label for="tripDate">Date:</label>
+      <input type="date" id="tripDate">
+
+      <label for="destination">Destination:</label>
+      <input type="text" id="destination" placeholder="e.g. Jaipur, Goa">
+
+      <button type="button" onclick="searchTrips()">Search</button>
+
+      <label class="women-filter" for="womenOnly">
+        <input type="checkbox" id="womenOnly"> 🌸 Women travellers only
+      </label>
     </div>
+  </section>
 
-    <div class="tb-right">
-      <div class="tb-burger" id="tb-burger"><i class="fas fa-bars"></i></div>
-      <div class="tb-profile" id="tb-profile"></div>
-    </div>
-  </div>
+  <!-- USERS -->
+  <p id="noResults" style="text-align:center; display:none; font-size:1.2rem; font-weight:600; color:#00BFA6;">
+    No travellers found 😔
+  </p>
 
-  <div class="tb-mobile-menu" id="tb-mobile-menu"></div>
-</nav>
+  <div id="resultsContainer"></div>
+  <button id="loadMore" type="button">Load more travellers</button>
 
+  <!-- FOOTER -->
+  <footer class="footer">
+    <h3>TravelBuddy</h3>
+    <p>© 2025 TravelBuddy. All rights reserved.</p>
+  </footer>
 
-<!-- HERO -->
-<section class="page-hero">
-  <h1>Find Your Travel Companion</h1>
-  <p>Connect with fellow travelers and make your journeys memorable!</p>
-</section>
-
-
-<!-- SEARCH AREA -->
-<section class="search-section">
-  <div class="search-box">
-    <label>Date:</label>
-    <input type="date" id="tripDate">
-
-    <label>Destination:</label>
-    <input type="text" id="destination" placeholder="e.g. Jaipur, Goa">
-
-    <button onclick="searchTrips()">Search</button>
-  </div>
-</section>
-
-
-<!-- USERS -->
-<p id="noResults" style="text-align:center; display:none; font-size:1.2rem; font-weight:600; color:#00BFA6;">
-  No travellers found 😔
-</p>
-
-<div id="resultsContainer"></div>
-<button id="loadMore">Load more travellers</button>
-
-
-<!-- FOOTER -->
-<footer class="footer">
-  <h3>TravelBuddy</h3>
-  <p>© 2025 TravelBuddy. All rights reserved.</p>
-</footer>
-
-
-<!-- ===========================================
-     NAVBAR JS
-=========================================== -->
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-  const user = JSON.parse(localStorage.getItem("user"));
-  const defaultImg = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
-
-  const profileEl = document.getElementById("tb-profile");
-  const mobileMenuEl = document.getElementById("tb-mobile-menu");
-  const burgerEl = document.getElementById("tb-burger");
-
-  if (user) {
-    profileEl.innerHTML = `
-      <img src="${user.img || defaultImg}">
-      <i class="fas fa-caret-down"></i>
-      <div class="tb-dropdown" id="tb-dropdown">
-        <a href="profile.html">My Profile</a>
-        <a href="trips.html">Trips</a>
-        <a href="blogs.html">My Blogs</a>
-        <a href="#" id="tb-logout">Logout</a>
-      </div>
-    `;
-
-    mobileMenuEl.innerHTML = `
-      <a href="index.html">Home</a>
-      <a href="find-companion.html">Find Companion</a>
-      <a href="explore.html">Add Trip</a>
-      <a href="blog.html">Community</a>
-      <hr>
-      <a href="profile.html">My Profile</a>
-      <a href="trips.html">Trips</a>
-      <a href="blogs.html">My Blogs</a>
-      <a href="#" id="tb-logout2">Logout</a>
-    `;
-  } else {
-    profileEl.innerHTML = `<img src="${defaultImg}">`;
-
-    mobileMenuEl.innerHTML = `
-      <a href="index.html">Home</a>
-      <a href="find-companion.html">Find Companion</a>
-      <a href="explore.html">Add Trip</a>
-      <a href="blog.html">Community</a>
-    `;
-  }
-
-  // Toggle dropdown
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("#tb-profile")) {
-      const dd = document.getElementById("tb-dropdown");
-      if (dd) dd.style.display = dd.style.display === "block" ? "none" : "block";
-    } else {
-      const dd = document.getElementById("tb-dropdown");
-      if (dd) dd.style.display = "none";
+  <!-- ===========================================
+       FIND COMPANION JS
+  =========================================== -->
+  <script>
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) {
+      alert("Please log in first.");
+      window.location.href = "signin.html";
     }
-  });
 
-  // Burger menu
-  burgerEl.addEventListener("click", () => {
-    mobileMenuEl.style.display =
-      mobileMenuEl.style.display === "flex" ? "none" : "flex";
-  });
-});
-</script>
+    // same server serves the page and the API, so use relative URLs
+    const baseURL = "";
 
+    const container = document.getElementById("resultsContainer");
+    const noResults = document.getElementById("noResults");
+    const loadMoreBtn = document.getElementById("loadMore");
 
-<!-- ===========================================
-     FIND COMPANION JS
-=========================================== -->
-<script>
-const user = JSON.parse(localStorage.getItem("user"));
-if (!user) {
-  alert("Please log in first.");
-  window.location.href = "signin.html";
-}
+    const DEFAULT_IMG = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
+    const PAGE_SIZE = 24;
+    const CACHE_KEY = "tb_companions_p1";
 
-// same server serves the page and the API, so use relative URLs
-const baseURL = "";
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const container = document.getElementById("resultsContainer");
-const noResults = document.getElementById("noResults");
-const loadMoreBtn = document.getElementById("loadMore");
-
-const DEFAULT_IMG = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
-const PAGE_SIZE = 24;
-const CACHE_KEY = "tb_companions_p1";
-
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c =>
-  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-function cardHTML(u) {
-  const trip = u.trips?.[0] || { date: "N/A", destination: "Not Added" };
-  const img = u.img || DEFAULT_IMG;
-  const link = `companion-profile.html?email=${encodeURIComponent(u.email)}`;
-  return `
-    <div class="card">
-      <img class="profile-pic" src="${esc(img)}" width="90" height="90" loading="lazy" decoding="async" alt="">
-      <h2>${esc(u.firstName)} ${esc(u.lastName)}</h2>
-      <p><b>College:</b> ${esc(u.college || "Not shared")}</p>
-      <p><b>Date:</b> ${esc(trip.date)}</p>
-      <p><b>Destination:</b> ${esc(trip.destination)}</p>
-      <a class="view-btn" href="${link}">View Profile</a>
-      <a class="connect-btn" href="${link}">Connect</a>
-    </div>`;
-}
-
-// build the HTML once and touch the DOM once (the old += loop re-parsed everything every time)
-function renderUsers(users, append = false) {
-  const html = users.map(cardHTML).join("");
-  if (append) container.insertAdjacentHTML("beforeend", html);
-  else container.innerHTML = html;
-}
-
-function showSkeletons(n = 6) {
-  container.innerHTML = '<div class="card skeleton"></div>'.repeat(n);
-}
-
-let page = 1;
-
-async function loadPage(p) {
-  const res = await fetch(`${baseURL}/api/get-all-users?page=${p}&limit=${PAGE_SIZE}`);
-  const data = await res.json();
-  if (!data.success) throw new Error("bad response");
-  return data;
-}
-
-window.addEventListener("load", async () => {
-  // 1) show last visit's cards instantly (if any), 2) refresh from the server
-  let hadCache = false;
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-    if (cached?.users?.length) { renderUsers(cached.users); hadCache = true; }
-  } catch (e) {}
-
-  if (!hadCache) { noResults.style.display = "none"; showSkeletons(); }
-
-  try {
-    const data = await loadPage(1);
-    noResults.style.display = "none";
-
-    if (data.users.length > 0) {
-      renderUsers(data.users);
-      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-      loadMoreBtn.style.display = data.hasMore ? "block" : "none";
-    } else {
-      container.innerHTML = "";
-      noResults.style.display = "block";
-      noResults.textContent = "No travelers found 😔";
+    function cardHTML(u) {
+      const trip = u.trips?.[0] || { date: "N/A", destination: "Not Added" };
+      const img = u.img || DEFAULT_IMG;
+      const link = `companion-profile.html?email=${encodeURIComponent(u.email)}`;
+      return `
+        <div class="card">
+          <img class="profile-pic" src="${esc(img)}" width="90" height="90" loading="lazy" decoding="async" alt="">
+          <h2>${esc(u.firstName)} ${esc(u.lastName)}</h2>
+          <p><b>College:</b> ${esc(u.college || "Not shared")}</p>
+          <p><b>Date:</b> ${esc(trip.date)}</p>
+          <p><b>Destination:</b> ${esc(trip.destination)}</p>
+          <a class="view-btn" href="${link}">View Profile</a>
+          <a class="connect-btn" href="${link}">Connect</a>
+        </div>`;
     }
-  } catch (err) {
-    if (!hadCache) {
-      container.innerHTML = "";
-      noResults.style.display = "block";
-      noResults.textContent = "Unable to connect to server. If the site was idle, wait ~30 seconds and refresh.";
+
+    function renderUsers(users, append = false) {
+      const html = users.map(cardHTML).join("");
+      if (append) container.insertAdjacentHTML("beforeend", html);
+      else container.innerHTML = html;
     }
-  }
-});
 
-loadMoreBtn.addEventListener("click", async () => {
-  loadMoreBtn.disabled = true;
-  try {
-    const data = await loadPage(++page);
-    renderUsers(data.users, true);
-    loadMoreBtn.style.display = data.hasMore ? "block" : "none";
-  } catch (e) {
-    page--; alert("Could not load more. Please try again.");
-  } finally { loadMoreBtn.disabled = false; }
-});
+    function showSkeletons(n = 6) {
+      container.innerHTML = '<div class="card skeleton"></div>'.repeat(n);
+    }
 
-async function searchTrips() {
-  const date = document.getElementById("tripDate").value;
-  const destination = document.getElementById("destination").value.trim();
+    let page = 1;
 
-  if (!date || !destination) {
-    alert("Please enter both fields.");
-    return;
-  }
+    async function loadPage(p) {
+      const res = await fetch(`${baseURL}/api/get-all-users?page=${p}&limit=${PAGE_SIZE}${document.getElementById("womenOnly")?.checked ? "&gender=female" : ""}`);
+      const data = await res.json();
+      if (!data.success) throw new Error("bad response");
+      return data;
+    }
 
-  container.innerHTML = "";
-  loadMoreBtn.style.display = "none";
-  noResults.style.display = "none";
-  showSkeletons(3);
+    window.addEventListener("load", async () => {
+      let hadCache = false;
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+        if (cached?.users?.length) { renderUsers(cached.users); hadCache = true; }
+      } catch (e) {}
 
-  try {
-    const res = await fetch(`${baseURL}/api/find-users-by-trip`, {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ date, destination })
+      if (!hadCache) { noResults.style.display = "none"; showSkeletons(); }
+
+      try {
+        const data = await loadPage(1);
+        noResults.style.display = "none";
+
+        if (data.users.length > 0) {
+          renderUsers(data.users);
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+          loadMoreBtn.style.display = data.hasMore ? "block" : "none";
+        } else {
+          container.innerHTML = "";
+          noResults.style.display = "block";
+          noResults.textContent = "No travelers found 😔";
+        }
+      } catch (err) {
+        if (!hadCache) {
+          container.innerHTML = "";
+          noResults.style.display = "block";
+          noResults.textContent = "Unable to connect to server. If the site was idle, wait ~30 seconds and refresh.";
+        }
+      }
     });
 
-    const data = await res.json();
+    loadMoreBtn.addEventListener("click", async () => {
+      loadMoreBtn.disabled = true;
+      try {
+        const data = await loadPage(++page);
+        renderUsers(data.users, true);
+        loadMoreBtn.style.display = data.hasMore ? "block" : "none";
+      } catch (e) {
+        page--;
+        alert("Could not load more. Please try again.");
+      } finally {
+        loadMoreBtn.disabled = false;
+      }
+    });
 
-    if (data.success && data.users.length > 0) {
-      renderUsers(data.users);
-    } else {
+    document.getElementById("womenOnly").addEventListener("change", async () => {
+      page = 1;
+      noResults.style.display = "none";
+      loadMoreBtn.style.display = "none";
+      showSkeletons();
+      try {
+        const data = await loadPage(1);
+        if (data.users.length) {
+          renderUsers(data.users);
+          loadMoreBtn.style.display = data.hasMore ? "block" : "none";
+        } else {
+          container.innerHTML = "";
+          noResults.style.display = "block";
+          noResults.textContent = "No travelers found 😔";
+        }
+      } catch (e) {
+        container.innerHTML = "";
+        noResults.style.display = "block";
+        noResults.textContent = "Could not load. Try again.";
+      }
+    });
+
+    async function searchTrips() {
+      const date = document.getElementById("tripDate").value;
+      const destination = document.getElementById("destination").value.trim();
+
+      if (!date || !destination) {
+        alert("Please enter both fields.");
+        return;
+      }
+
       container.innerHTML = "";
-      noResults.style.display = "block";
-      noResults.textContent = "No travelers found 😔";
+      loadMoreBtn.style.display = "none";
+      noResults.style.display = "none";
+      showSkeletons(3);
+
+      try {
+        const res = await fetch(`${baseURL}/api/find-users-by-trip`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ date, destination })
+        });
+
+        const data = await res.json();
+
+        if (data.success && data.users.length > 0) {
+          renderUsers(data.users);
+        } else {
+          container.innerHTML = "";
+          noResults.style.display = "block";
+          noResults.textContent = "No travelers found 😔";
+        }
+      } catch (err) {
+        container.innerHTML = "";
+        noResults.style.display = "block";
+        noResults.textContent = "Error reaching server.";
+      }
     }
-
-  } catch (err) {
-    container.innerHTML = "";
-    noResults.style.display = "block";
-    noResults.textContent = "Error reaching server.";
-  }
-}
-</script>
-
+  </script>
 </body>
 </html>

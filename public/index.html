@@ -15,6 +15,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <script src="navbar.js" defer onerror="document.body.insertAdjacentHTML('afterbegin','<div style=&quot;position:fixed;top:0;left:0;right:0;z-index:9999;background:#d32f2f;color:#fff;padding:14px;text-align:center;font:600 14px sans-serif&quot;>navbar.js was not found. Copy it into the public/ folder and refresh.</div>')"></script>
+    <!-- Navbar colour theme (teal gradient, white text) - same look as Local Services / Explore.
+         Kept here too so the home page shows it even if an older navbar.js is cached. -->
+    <style id="navbar-theme">
+        .tbn{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)!important;box-shadow:0 6px 25px rgba(0,0,0,.15)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important}
+        .tbn-logo{color:#fff!important;font-size:1.9rem!important}
+        .tbn-link,.tbn-me,.tbn-login{color:#fff!important}
+        .tbn-link:hover,.tbn-item.open>.tbn-link{background:none!important;opacity:.85}
+        .tbn-link.active{box-shadow:inset 0 -3px 0 #fff!important}
+        .tbn-ai{background:rgba(255,255,255,.2)!important}
+        .tbn-badge{background:#FDCB6E!important;color:#5d4300!important}
+        .tbn-sos{background:#fff!important;color:#d32f2f!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+        .tbn-sos:hover,.tbn-sos.active{background:#d32f2f!important;color:#fff!important}
+        .tbn-signup{background:#fff!important;color:#00897b!important;box-shadow:0 3px 12px rgba(0,0,0,.15)!important}
+        .tbn-me img{border:2px solid #fff!important;width:42px!important;height:42px!important}
+        .tbn-me:hover,.tbn-item.open>.tbn-me{background:none!important}
+        .tbn-dd:hover{background:linear-gradient(135deg,#00BFA6,#FDCB6E)!important;color:#fff!important}
+        .tbn-burger span,.tbn-burger::before,.tbn-burger::after{background:#fff!important}
+        .tbn-drawer{top:72px!important}
+    </style>
     <style>
         /* 🌈 CTA Section */
         .app-cta {
@@ -242,43 +262,18 @@
         
 </head>
 <body>
- <!-- Navigation Bar -->
- <nav class="navbar">
-    <div class="nav-container">
-      <div class="nav-logo">
-        <h2>TravelBuddy</h2>
-      </div>
-  
-      <ul class="nav-menu" id="nav-menu">
-        <li><a href="trip-planner.html">AI Trip Planner</a></li>
-        <li><a href="blog.html">Blog</a></li>
-        <li><a href="contact.html">Contact</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="local-services.html">Local Services</a></li>
-        <li id="auth-section"></li>
-        <li class="profile-menu">
-          
-          <div id="profileDropdown" class="dropdown-content">
-            <a href="contact.html">Contact</a>
-            <a href="about.html">About</a>
-            <a href="trips.html">Explore Trips</a>
-            <a href="signin.html">Login</a>
-            <a href="signup.html">Sign Up</a>
-            <a href="profile.html">My Profile</a>
-            <a href="settings.html">Settings</a>
-            <a href="#" id="logoutBtn">Logout</a>
-          </div>
-        </li>
-      </ul>
-  
-      <!-- Mobile Menu Icon -->
-      <div class="hamburger" id="hamburger">
-        <span></span>
-        <span></span>
-        <span></span>
-      </div>
-    </div>
-  </nav>
+ <!-- Navigation bar is injected by navbar.js; this simple one is only a fallback if that file fails to load (navbar.js removes it) -->
+    <nav class="navbar" id="tbn-fallback">
+        <div class="nav-container">
+            <div class="nav-logo"><a href="index.html" style="text-decoration:none"><h2>TravelBuddy</h2></a></div>
+            <ul class="nav-menu">
+                <li><a href="find-companion.html">Find Companion</a></li>
+                <li><a href="trip-planner.html">AI Planner</a></li>
+                <li><a href="safety.html">Safety</a></li>
+                <li><a href="signin.html">Login</a></li>
+            </ul>
+        </div>
+    </nav>
   
     <!-- Hero Section -->
     <section id="home" class="hero">
@@ -288,7 +283,8 @@
                 <p class="hero-subtitle">Find your travel tribe, plan trips, and make memories — with TravelBunk.</p>
                 <div class="hero-buttons">
                     <a href="find-companion.html" class="btn btn-primary">Find a Companion</a>
-                    <a href="explore.html" class="btn btn-secondary">Plan a Trip</a>
+                    <a href="trip-planner.html" class="btn btn-secondary">✨ Plan a Trip with AI</a>
+                    <a href="trip-Rooms.html" class="btn btn-secondary">👥 Trip Rooms</a>
                 </div>
             </div>
             <div class="hero-visual">
@@ -331,6 +327,38 @@
             </div>
         </div>
     </section>
+<!-- AI Trip Planner promo -->
+<style>
+.promo{padding:70px 0}
+.promo-card{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;border-radius:28px;padding:44px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.12)}
+.promo-card.ai{background:linear-gradient(135deg,#00BFA6,#00897b)}
+.promo-card.sos{background:linear-gradient(135deg,#3b3f45,#d32f2f)}
+.promo-card h2{font-size:2rem;margin-bottom:10px;line-height:1.25}
+.promo-card p{opacity:.95;margin-bottom:18px}
+.promo-card ul{list-style:none;display:grid;gap:8px;font-weight:500}
+.promo-card .btn-promo{display:inline-block;background:#fff;color:#00796b;padding:13px 26px;border-radius:99px;font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.promo-card.sos .btn-promo{color:#c62828}
+.promo-side{background:rgba(255,255,255,.14);border-radius:20px;padding:22px}
+@media(max-width:800px){.promo-card{grid-template-columns:1fr;padding:28px}.promo-card h2{font-size:1.5rem}}
+</style>
+<section class="promo" id="ai-planner">
+  <div class="container">
+    <div class="promo-card ai">
+      <div>
+        <h2>✨ Plan your trip with AI — in your budget</h2>
+        <p>Tell us where, how many days and how much you can spend. Get a day-by-day plan with real places, food and stays, with the cost added up for you.</p>
+        <a class="btn-promo" href="trip-planner.html">Try the AI Trip Planner</a>
+      </div>
+      <div class="promo-side"><ul>
+        <li>📍 Real places, not made-up ones</li>
+        <li>💰 Budget checked in rupees</li>
+        <li>🍽️ Food, stays and sights per day</li>
+        <li>🔁 "Make day 2 cheaper" — refine in one line</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
 <!-- Local Services Collaboration Section with alternate images -->
 <section id="local-collab" class="local-collab-section">
     <div class="container">
@@ -368,105 +396,10 @@
     <section id="find-companion" class="companion-matching">
         <div class="container">
             <h2 class="section-title">Meet Your Next Travel Buddy</h2>
-            <div class="companions-grid">
-                <div class="companion-card">
-                    <div class="companion-avatar">
-                        <img src="https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=500&q=80" alt="Priya">
-                        <div class="online-status"></div>
-                    </div>
-                    <div class="companion-info">
-                        <h3>Priya, 22</h3>
-                        <p class="destination"><i class="fas fa-map-marker-alt"></i> Goa • Dec 15-20</p>
-                        <div class="interests">
-                            <span class="tag">Beach Vibes</span>
-                            <span class="tag">Photography</span>
-                        </div>
-                        <button class="btn btn-outline">Connect</button>
-                    </div>
-                </div>
-                <div class="companion-card">
-                    <div class="companion-avatar">
-                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face" alt="Arjun">
-                        <div class="online-status"></div>
-                    </div>
-                    <div class="companion-info">
-                        <h3>Arjun, 24</h3>
-                        <p class="destination"><i class="fas fa-map-marker-alt"></i> Manali • Jan 5-12</p>
-                        <div class="interests">
-                            <span class="tag">Adventure</span>
-                            <span class="tag">Trekking</span>
-                        </div>
-                        <button class="btn btn-outline">Connect</button>
-                    </div>
-                </div>
-                <div class="companion-card">
-                    <div class="companion-avatar">
-                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face" alt="Sneha">
-                        <div class="online-status offline"></div>
-                    </div>
-                    <div class="companion-info">
-                        <h3>Sneha, 21</h3>
-                        <p class="destination"><i class="fas fa-map-marker-alt"></i> Rishikesh • This Weekend</p>
-                        <div class="interests">
-                            <span class="tag">Spiritual</span>
-                            <span class="tag">Budget Travel</span>
-                        </div>
-                        <button class="btn btn-outline">Connect</button>
-                    </div>
-                </div>
+            <div class="companions-grid" id="featured-companions" aria-live="polite">
+                <div class="companion-card"><div class="companion-info"><p class="destination">Loading travellers…</p></div></div>
             </div>
-        </div>
-    </section>
-
-    <!-- Trip Rooms Section -->
-    <section id="explore-trips" class="trip-rooms">
-        <div class="container">
-            <h2 class="section-title">Join Trip Rooms</h2>
-            <p class="section-subtitle">Connect with groups planning similar adventures</p>
-            <div class="rooms-grid">
-                <div class="room-card">
-                    <div class="room-image">
-                        <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=400&h=250&fit=crop" alt="Goa Beach">
-                        <div class="room-badges">
-                            <span class="badge budget">Budget Friendly</span>
-                        </div>
-                    </div>
-                    <div class="room-content">
-                        <h3>Goa Beach Getaway</h3>
-                        <p><i class="fas fa-users"></i> 12 members • <i class="fas fa-calendar"></i> Dec 20-25</p>
-                        <p class="room-description">Chill beach vibes, local food, and sunset parties 🌅</p>
-                        <button class="btn btn-primary">Join Room</button>
-                    </div>
-                </div>
-                <div class="room-card">
-                    <div class="room-image">
-                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=250&fit=crop" alt="Manali Trek">
-                        <div class="room-badges">
-                            <span class="badge adventure">Adventure</span>
-                        </div>
-                    </div>
-                    <div class="room-content">
-                        <h3>Manali Snow Trek</h3>
-                        <p><i class="fas fa-users"></i> 8 members • <i class="fas fa-calendar"></i> Jan 10-15</p>
-                        <p class="room-description">Epic mountain views and snow adventures ❄️</p>
-                        <button class="btn btn-primary">Join Room</button>
-                    </div>
-                </div>
-                <div class="room-card">
-                    <div class="room-image">
-                        <img src="https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=400&h=250&fit=crop" alt="Workation">
-                        <div class="room-badges">
-                            <span class="badge workation">Workation</span>
-                        </div>
-                    </div>
-                    <div class="room-content">
-                        <h3>Coorg Workation</h3>
-                        <p><i class="fas fa-users"></i> 15 members • <i class="fas fa-calendar"></i> Flexible</p>
-                        <p class="room-description">Work from coffee plantations ☕ WiFi guaranteed!</p>
-                        <button class="btn btn-primary">Join Room</button>
-                    </div>
-                </div>
-            </div>
+            <p style="text-align:center;margin-top:2rem"><a class="btn btn-primary" href="find-companion.html">Find more travel buddies</a></p>
         </div>
     </section>
 
@@ -626,6 +559,19 @@
                     <p>End-to-end encrypted chat with your travel companions</p>
                 </div>
             </div>
+            <div class="promo-card sos" id="live-safety" style="margin-top:36px">
+              <div>
+                <h2>🏔️ Going camping or trekking? Share your live location</h2>
+                <p>Send your friends and family a private live-location link, hold the SOS button in an emergency, and set a check-in timer — if you don't check in, they are alerted automatically.</p>
+                <a class="btn-promo" href="safety.html">Open Trip Safety</a>
+              </div>
+              <div class="promo-side"><ul>
+                <li>📡 Live location link for people you trust</li>
+                <li>🚨 Hold-to-send SOS with one-tap 112 call</li>
+                <li>⏱️ Missed check-in alerts</li>
+                <li>📵 Works with weak signal: SMS fallback</li>
+              </ul></div>
+            </div>
         </div>
     </section>
 
@@ -669,7 +615,7 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2025 TravelBuddy. All rights reserved.</p>
+            <p style="margin-bottom:10px"><a href="about.html" style="color:inherit;margin:0 12px">About</a><a href="contact.html" style="color:inherit;margin:0 12px">Contact</a> <p>&copy; 2025 TravelBuddy. All rights reserved.</p>
             <div class="social-links">
                 <a href="#"><i class="fab fa-facebook"></i></a>
                 <a href="#"><i class="fab fa-instagram"></i></a>
@@ -684,80 +630,6 @@
     <!-- Profile Dropdown Script -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-          const authSection = document.getElementById("auth-section");
-          const navMenu = document.getElementById("nav-menu");
-          const hamburger = document.getElementById("hamburger");
-          const user = JSON.parse(localStorage.getItem("user"));
-          const defaultImg = "https://cdn-icons-png.flaticon.com/512/1077/1077114.png";
-        
-          // ✅ Dynamic Auth Section
-          if (user) {
-            authSection.innerHTML = `
-  <div class="user-profile-dropdown" id="userDropdown" 
-       style="display:flex;align-items:center;gap:8px;position:relative;cursor:pointer;">
-       
-    <div style="display:flex;align-items:center;gap:8px;" id="profileToggle">
-      <img src="${user.img || defaultImg}" alt="User" 
-           class="user-avatar" id="navUserImg"
-           style="width:38px;height:38px;border-radius:50%;object-fit:cover;
-           border:2px solid #00BFA6;transition:0.2s;">
-      <span class="user-name" style="font-weight:600;color:#00BFA6;white-space:nowrap;">
-        ${user.firstName || user.email.split('@')[0]}
-      </span>
-      <i class="fas fa-caret-down" style="color:#00BFA6;"></i>
-    </div>
-
-    <div class="dropdown-content" id="profileDropdown"
-         style="display:none;position:absolute;right:0;top:50px;background:white;border-radius:10px;
-         box-shadow:0 5px 20px rgba(0,0,0,0.15);min-width:180px;overflow:hidden;z-index:1000;">
-      <a href="profile.html" style="display:block;padding:10px 15px;color:#333;font-weight:500;">My Profile</a>
-      <a href="trips.html" style="display:block;padding:10px 15px;color:#333;font-weight:500;">Trips</a>
-      <a href="blogs.html" style="display:block;padding:10px 15px;color:#333;font-weight:500;">Blogs</a>
-      <a href="settings.html" style="display:block;padding:10px 15px;color:#333;font-weight:500;">Settings</a>
-      <a href="#" id="dropdownLogout" style="display:block;padding:10px 15px;color:#333;font-weight:500;">Logout</a>
-    </div>
-  </div>
-`;
-
-           
-        
-            const profileToggle = document.getElementById("profileToggle");
-            const dropdown = document.getElementById("profileDropdown");
-        
-            // Toggle dropdown on click
-            profileToggle.addEventListener("click", (e) => {
-              e.stopPropagation();
-              dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
-            });
-        
-            // Hide dropdown when clicking outside
-            document.addEventListener("click", (e) => {
-              if (!dropdown.contains(e.target) && !profileToggle.contains(e.target)) {
-                dropdown.style.display = "none";
-              }
-            });
-        
-            // ✅ Logout logic
-            document.getElementById("dropdownLogout").addEventListener("click", (e) => {
-              e.preventDefault();
-              localStorage.removeItem("user");
-              window.location.href = "index.html";
-            });
-        
-          } else {
-            // Not logged in
-            authSection.innerHTML = `
-              <a href="signin.html" class="login-btn">Login</a>
-              <a href="signup.html" class="signup-btn">Sign Up</a>
-            `;
-          }
-        
-          // ✅ Mobile Menu Toggle
-          hamburger.addEventListener("click", () => {
-            navMenu.classList.toggle("active");
-            hamburger.classList.toggle("open");
-          });
-        
           // ✅ Budget Filter
           const budgetRange = document.getElementById("budgetRange");
           const budgetValue = document.getElementById("budgetValue");
@@ -884,5 +756,27 @@
 href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
 
+
+<script>
+(function(){
+  var grid=document.getElementById("featured-companions"); if(!grid) return;
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  var me=""; try{ me=((JSON.parse(localStorage.getItem("user")||"{}")||{}).email||"").toLowerCase(); }catch(e){}
+  fetch("/api/featured-companions?limit=3"+(me?"&exclude="+encodeURIComponent(me):""),{cache:"no-store"})
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var u=(d&&d.users)||[];
+      if(!u.length){ grid.innerHTML='<div class="companion-card"><div class="companion-info"><h3>Be the first buddy!</h3><p class="destination">Sign up and add your trip to appear here.</p><a class="btn btn-outline" href="signup.html">Join TravelBuddy</a></div></div>'; return; }
+      grid.innerHTML=u.map(function(p){
+        var name=((p.firstName||"")+" "+(p.lastName||"")).trim()||"Traveller";
+        var t=p.trip&&p.trip.destination?p.trip.destination+(p.trip.date?" • "+p.trip.date:""):"Trip not added yet";
+        var tags=[p.travelStyle,p.college].filter(Boolean).slice(0,2).map(function(x){return '<span class="tag">'+esc(x)+'</span>';}).join("");
+        return '<div class="companion-card"><div class="companion-avatar"><img loading="lazy" src="'+esc(p.img)+'" alt="'+esc(name)+'" onerror="this.onerror=null;this.src=\'https://cdn-icons-png.flaticon.com/512/1077/1077114.png\'"></div>'+
+          '<div class="companion-info"><h3>'+esc(name)+'</h3><p class="destination"><i class="fas fa-map-marker-alt"></i> '+esc(t)+'</p><div class="interests">'+tags+'</div>'+
+          '<a class="btn btn-outline" href="companion-profile.html?email='+encodeURIComponent(p.email||"")+'">View Profile</a></div></div>';
+      }).join("");
+    }).catch(function(){ grid.innerHTML='<div class="companion-card"><div class="companion-info"><p class="destination">Could not load travellers right now.</p></div></div>'; });
+})();
+</script>
 </body>
 </html>

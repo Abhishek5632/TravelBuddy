@@ -15,6 +15,8 @@ import crypto from "crypto";
 import compression from "compression";
 import rateLimit from "express-rate-limit";
 import { generateTripPlan, PlannerError } from "./ai/tripPlanner.js";
+import { createRoomsRouter, attachRoomSockets } from "./tripRooms.js";
+import { createSafetyRouter, startCheckinWorker } from "./safety/liveShare.js";
 
 
 dotenv.config();
@@ -109,8 +111,9 @@ app.use(express.static(
   {
     maxAge: "7d",
     setHeaders: (res, filePath) => {
-      // HTML must always be revalidated; css/js/images can be cached
-      if (filePath.endsWith(".html")) {
+      // HTML, JS and CSS change often (navbar.js, style.css...), so the browser must
+      // re-check them on every load (cheap 304 via ETag). Only images/fonts are cached for days.
+      if (/\.(html|js|css)$/i.test(filePath)) {
         res.setHeader("Cache-Control", "no-cache");
       }
     }
@@ -152,6 +155,10 @@ let safetyReportsCollection;
 let blockedUsersCollection;
 let sessionsCollection;
 let tripPlansCollection;
+let liveSharesCollection;
+let tripRoomsCollection;
+let roomMessagesCollection;
+let roomRequestsCollection;
 
 
 // =====================================================
@@ -175,6 +182,14 @@ async function connectDB() {
     blockedUsersCollection = db.collection("blockedUsers");
     sessionsCollection = db.collection("sessions");
     tripPlansCollection = db.collection("tripPlans");
+    liveSharesCollection = db.collection("liveShares");
+    tripRoomsCollection = db.collection("tripRooms");
+    roomMessagesCollection = db.collection("roomMessages");
+    roomRequestsCollection = db.collection("roomRequests");
+    await roomRequestsCollection.createIndex({ roomId: 1, email: 1 }, { unique: true });
+    await tripRoomsCollection.createIndex({ "members.email": 1 });
+    await tripRoomsCollection.createIndex({ createdAt: -1 });
+    await roomMessagesCollection.createIndex({ roomId: 1, time: -1 });
 
     console.log(
       "✅ Connected to MongoDB Atlas (travel_bunk)"
@@ -212,6 +227,12 @@ async function connectDB() {
     await blockedUsersCollection.createIndex({ ownerId: 1, blockedId: 1 }, { unique: true });
     await safetyReportsCollection.createIndex({ createdAt: -1 });
     await tripPlansCollection.createIndex({ userId: 1, createdAt: -1 });
+
+    // live location sharing / SOS
+    await liveSharesCollection.createIndex({ token: 1 }, { unique: true });
+    await liveSharesCollection.createIndex({ userId: 1, active: 1 });
+    await liveSharesCollection.createIndex({ purgeAt: 1 }, { expireAfterSeconds: 0 });   // auto-delete old shares
+    await liveSharesCollection.createIndex({ active: 1, "checkin.alertedAt": 1, "checkin.dueAt": 1 });
 
     // speed: used by trip search / profile lookups
     await usersCollection.createIndex({ "trips.destination": 1 });
@@ -1773,7 +1794,8 @@ app.get(
         {
           projection: {
             requests: 1,
-            sentRequests: 1
+            sentRequests: 1,
+            connections: 1
           }
         }
       );
@@ -1789,7 +1811,13 @@ app.get(
       return res.json({
         success: true,
         requests: user.requests || [],
-        sentRequests: user.sentRequests || []
+        sentRequests: user.sentRequests || [],
+        // also derive from accepted requests so older accepted requests still show up
+        connections: [...new Set([
+          ...(user.connections || []),
+          ...(user.requests || []).filter(r => r.status === "accepted").map(r => r.fromEmail),
+          ...(user.sentRequests || []).filter(r => r.status === "accepted").map(r => r.toEmail)
+        ].filter(Boolean))]
       });
 
     } catch (err) {
@@ -1938,8 +1966,9 @@ app.get(
           .trim()
           .toLowerCase();
 
+      // user1 defaults to the logged-in user, so ?user2=<other> is enough
       const requestedUser1 =
-        String(req.query.user1 || "")
+        String(req.query.user1 || currentUserEmail || "")
           .trim()
           .toLowerCase();
 
@@ -2458,6 +2487,77 @@ app.get("/api/avatar/:id", async (req, res) => {
 
 });
 
+// Random real members for the home page "Meet Your Next Travel Buddy" strip.
+// Public + safe fields only; different on every call.
+app.get("/api/featured-companions", async (req, res) => {
+
+  try {
+
+    const n = Math.min(Math.max(parseInt(req.query.limit, 10) || 3, 1), 6);
+    const exclude = String(req.query.exclude || "").toLowerCase();
+    const filter = { firstName: { $exists: true, $ne: "" } };
+    if (exclude) filter.email = { $ne: exclude };
+
+    const isDataImg = {
+      $eq: [{ $substrCP: [{ $toString: { $ifNull: ["$img", ""] } }, 0, 5] }, "data:"]
+    };
+
+    let rows;
+
+    try {
+
+      rows = await usersCollection.aggregate([
+        { $match: filter },
+        { $sample: { size: n } },
+        {
+          $project: {
+            firstName: 1, lastName: 1, email: 1, college: 1, travelStyle: 1,
+            trips: { $slice: [{ $ifNull: ["$trips", []] }, 1] },
+            hasDataImg: isDataImg,
+            img: { $cond: [isDataImg, "", { $ifNull: ["$img", ""] }] }
+          }
+        }
+      ]).toArray();
+
+    } catch (e) {
+
+      console.error("⚠️ featured-companions $sample failed, using fallback:", e.message);
+
+      const pool = await usersCollection
+        .find(filter, { projection: { firstName: 1, lastName: 1, email: 1, college: 1, travelStyle: 1, img: 1, trips: { $slice: 1 } } })
+        .sort({ _id: -1 }).limit(60).toArray();
+
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      rows = pool.slice(0, n).map((u) => ({
+        ...u,
+        hasDataImg: String(u.img || "").startsWith("data:"),
+        img: String(u.img || "").startsWith("data:") ? "" : (u.img || "")
+      }));
+
+    }
+
+    const users = rows.map(({ hasDataImg, _id, trips, ...u }) => ({
+      ...u,
+      trip: trips && trips[0] ? { destination: trips[0].destination || "", date: trips[0].date || "" } : null,
+      img: hasDataImg ? `/api/avatar/${_id}` : (u.img || DEFAULT_AVATAR)
+    }));
+
+    res.set("Cache-Control", "no-store");
+    res.json({ success: true, users });
+
+  } catch (err) {
+
+    console.error("❌ /api/featured-companions error:", err.message);
+    res.json({ success: false, users: [] });
+
+  }
+
+});
+
 app.get(
   "/api/get-all-users",
   async (req, res) => {
@@ -2469,6 +2569,8 @@ app.get(
       const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 24, 1), 60);
       const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
 
+      const genderFilter = req.query.gender === "female" ? "female" : null;
+
       const isDataImg = {
         $eq: [
           { $substrCP: [{ $toString: { $ifNull: ["$img", ""] } }, 0, 5] },
@@ -2478,9 +2580,14 @@ app.get(
 
       // Aggregation so base64 profile photos never leave the database
       // (they are served separately, cached, from /api/avatar/:id).
-      const rows =
+      let rows;
+
+      try {
+
+      rows =
         await usersCollection
           .aggregate([
+            ...(genderFilter ? [{ $match: { gender: { $regex: "^female$", $options: "i" } } }] : []),
             { $sort: { _id: -1 } },
             { $skip: (page - 1) * limit },
             { $limit: limit + 1 },                    // +1 tells us if there is a next page
@@ -2499,6 +2606,26 @@ app.get(
             }
           ])
           .toArray();
+
+      } catch (aggErr) {
+
+        // safety net: plain query (slower, but always works)
+        console.error("⚠️ get-all-users aggregation failed, using fallback:", aggErr.message);
+
+        const plain = await usersCollection
+          .find(genderFilter ? { gender: { $regex: "^female$", $options: "i" } } : {}, { projection: { firstName: 1, lastName: 1, email: 1, college: 1, travelStyle: 1, rating: 1, img: 1, trips: { $slice: 1 } } })
+          .sort({ _id: -1 })
+          .skip((page - 1) * limit)
+          .limit(limit + 1)
+          .toArray();
+
+        rows = plain.map((u) => ({
+          ...u,
+          hasDataImg: String(u.img || "").startsWith("data:"),
+          img: String(u.img || "").startsWith("data:") ? "" : (u.img || "")
+        }));
+
+      }
 
       const hasMore = rows.length > limit;
 
@@ -3240,7 +3367,7 @@ app.post("/api/sos", authenticateToken, async (req, res) => {
       latitude, longitude, tripId: req.body.tripId || null, status: "open", createdAt: new Date()
     };
     const result = await safetyReportsCollection.insertOne(report);
-    io.emit("sos-alert", { id: result.insertedId.toString(), ...report });
+    // (removed) io.emit("sos-alert", ...) broadcast every SOS location + email to ALL connected sockets.
     return res.json({ success: true, message: "SOS alert recorded.", alertId: result.insertedId });
   } catch (error) {
     console.error("❌ SOS error:", error);
@@ -3255,7 +3382,7 @@ app.post("/api/live-trip/location", authenticateToken, async (req, res) => {
     if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return res.status(400).json({ success: false, message: "Valid location required." });
     const location = { latitude, longitude, accuracy: Number(req.body.accuracy) || null, updatedAt: new Date() };
     await usersCollection.updateOne({ _id: new ObjectId(req.user.userId) }, { $set: { activeTripLocation: location } });
-    io.to(req.user.email).emit("trip-location-update", { userId: req.user.userId, ...location });
+    // (removed) the "join" socket room is unauthenticated, so emitting a location there leaked it.
     return res.json({ success: true, location });
   } catch (error) {
     return res.status(500).json({ success: false, message: "Could not update location." });
@@ -3331,6 +3458,37 @@ app.get("/api/safety-profile", authenticateToken, async (req, res) => {
     return res.status(500).json({ success: false, message: "Could not load safety profile." });
   }
 });
+
+// =====================================================
+// LIVE LOCATION + SOS + CHECK-IN
+// =====================================================
+
+const safetyDeps = {
+  getCollections: () => ({
+    liveShares: liveSharesCollection,
+    reports: safetyReportsCollection,
+    users: usersCollection
+  }),
+  authenticateToken
+};
+
+app.use("/api", createSafetyRouter(safetyDeps));
+
+const roomsDeps = {
+  getCollections: () => ({
+    rooms: tripRoomsCollection,
+    roomMessages: roomMessagesCollection,
+    roomRequests: roomRequestsCollection,
+    users: usersCollection,
+    sessions: sessionsCollection
+  }),
+  authenticateToken,
+  jwtSecret: JWT_SECRET
+};
+app.use("/api", createRoomsRouter(roomsDeps));
+attachRoomSockets(io, roomsDeps);
+startCheckinWorker(safetyDeps);
+
 
 // =====================================================
 // AI TRIP PLANNER
@@ -3487,6 +3645,8 @@ const pages = [
   "trips",
 
   "trip-planner",
+  "trip-rooms",
+  "room",
 
   "companion-profile",
 

@@ -398,16 +398,28 @@ document.addEventListener("DOMContentLoaded", () => {
     requestInfo.innerText = "Login to send requests.";
   }
 
-  if (u.connections?.includes(myEmail)){
-    requestBtn.style.display = "none";
-    requestInfo.innerText = "You are already connected ✔";
-  }
-
-  const outgoing = user?.sentRequests || [];
-  if (outgoing.some(r => r.toEmail === compEmail && r.status === "pending")) {
-    requestBtn.disabled = true;
-    requestInfo.innerText = "Request already sent — waiting for acceptance.";
-  }
+  // Use the logged-in user's own fresh data (connections / requests) from the server,
+  // not the viewed user's profile or a stale localStorage copy.
+  const cmp = String(compEmail || "").toLowerCase();
+  try {
+    const rr = await fetch(`${baseURL}/api/requests`, { headers: { "Authorization": `Bearer ${token}` } });
+    const rd = await rr.json();
+    if (rd.success) {
+      const connected = (rd.connections || []).some(e => String(e).toLowerCase() === cmp);
+      const pendingOut = (rd.sentRequests || []).some(r => String(r.toEmail).toLowerCase() === cmp && r.status === "pending");
+      const pendingIn = (rd.requests || []).some(r => String(r.fromEmail).toLowerCase() === cmp && r.status === "pending");
+      if (connected) {
+        requestBtn.style.display = "none";
+        requestInfo.innerHTML = 'You are already connected ✔ &nbsp; <a class="btn" style="display:inline-block;text-decoration:none" href="chat.html?to=' + encodeURIComponent(cmp) + '">💬 Chat</a>';
+      } else if (pendingOut) {
+        requestBtn.disabled = true;
+        requestInfo.innerText = "Request already sent — waiting for acceptance.";
+      } else if (pendingIn) {
+        requestBtn.style.display = "none";
+        requestInfo.innerHTML = 'This traveller has sent you a request — accept it from your <a href="profile.html">profile</a>.';
+      }
+    }
+  } catch (e) { /* offline: leave the button as is */ }
 
   requestBtn.onclick = async () => {
 

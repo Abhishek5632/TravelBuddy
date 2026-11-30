@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Rooms | TravelBuddy</title>
+<script src="navbar.js" defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;padding-top:76px}
+.wrap{max-width:1050px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.8rem;margin-bottom:4px}.sub{color:#636e72;margin-bottom:18px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.bar input[type=text]{flex:1;min-width:160px;padding:10px 12px;border:1px solid #cfe3e1;border-radius:10px;font-size:1rem}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:#00BFA6;color:#fff;font-size:.95rem;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:#00796b;border:1px solid #00BFA6}.btn:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:8px}.tab{padding:8px 14px;border-radius:99px;border:1px solid #00BFA6;background:#fff;color:#00796b;font-weight:600;cursor:pointer}
+.tab.on{background:#00BFA6;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:6px}
+.card h3{font-size:1.1rem}.meta{color:#636e72;font-size:.9rem}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;background:#e0f7f3;color:#00796b}
+.pill.w{background:#ffe3ec;color:#c2185b}
+.card .row{margin-top:auto;display:flex;gap:8px;padding-top:8px}
+.panel{display:none;background:#fff;border-radius:16px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.07);margin-bottom:18px}
+.panel.show{display:block}
+.panel label{display:block;font-size:.85rem;font-weight:600;margin:10px 0 4px}
+.panel input,.panel textarea{width:100%;padding:10px;border:1px solid #cfe3e1;border-radius:10px;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600}.chk input{width:auto}
+#note{margin:10px 0;font-weight:600}.err{color:#c62828}.empty{text-align:center;color:#636e72;padding:40px 0}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Trip Rooms</h1>
+  <p class="sub">Plan a trip with 3 or more travellers and chat together in one group.</p>
+
+  <div class="bar">
+    <input type="text" id="q" placeholder="Search destination e.g. Manali">
+    <div class="tabs"><button class="tab on" id="tAll">All rooms</button><button class="tab" id="tMine">My rooms</button></div>
+    <button class="btn" id="newBtn">+ Create room</button>
+  </div>
+
+  <div class="panel" id="form">
+    <b>New trip room</b>
+    <label>Room name</label><input id="fName" maxlength="60" placeholder="Kasol weekend gang">
+    <div class="two">
+      <div><label>Destination</label><input id="fDest" maxlength="60" placeholder="Kasol"></div>
+      <div><label>Start date (optional)</label><input id="fDate" type="date"></div>
+    </div>
+    <div class="two">
+      <div><label>Group size (3-20)</label><input id="fMax" type="number" min="3" max="20" value="6"></div>
+      <div></div>
+    </div>
+    <label>About the trip (optional)</label><textarea id="fDesc" rows="2" maxlength="300" placeholder="Budget, plan, vibe…"></textarea>
+    <label class="chk" id="wRow" style="display:none"><input type="checkbox" id="fWomen"> Women only room (only verified women accounts can see and join)</label>
+    <div style="margin-top:14px"><button class="btn" id="saveBtn">Create room</button> <button class="btn ghost" id="cancelBtn">Cancel</button></div>
+  </div>
+
+  <div id="note"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const token = localStorage.getItem("token");
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+if (!token) { alert("Please login to use Trip Rooms"); location.href = "signin.html"; }
+let mine = false;
+
+async function api(path, opt = {}) {
+  const r = await fetch("/api" + path, { ...opt, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token } });
+  if (r.status === 401 || r.status === 403) { const j = await r.clone().json().catch(() => ({})); if (/token|session|authentication/i.test(j.message || "")) { localStorage.removeItem("token"); location.href = "signin.html"; } }
+  return r.json();
+}
+function say(t, bad) { $("note").textContent = t || ""; $("note").className = bad ? "err" : ""; }
+
+async function load() {
+  say("");
+  const d = await api("/rooms?q=" + encodeURIComponent($("q").value.trim()) + (mine ? "&mine=1" : "")).catch(() => null);
+  if (!d || !d.success) { say((d && d.message) || "Could not load rooms.", true); return; }
+  $("wRow").style.display = d.canCreateWomenOnly ? "flex" : "none";
+  $("grid").innerHTML = d.rooms.length ? d.rooms.map((r) => `
+    <div class="card">
+      <div><span class="pill">${r.memberCount}/${r.maxMembers} travellers</span> ${r.womenOnly ? '<span class="pill w">Women only</span>' : ""}</div>
+      <h3>${esc(r.name)}</h3>
+      <div class="meta">📍 ${esc(r.destination)}${r.startDate ? " · 🗓 " + esc(r.startDate) : ""}</div>
+      ${r.description ? `<div class="meta">${esc(r.description)}</div>` : ""}
+      <div class="meta">Created by ${esc(r.createdBy)}</div>
+      <div class="row">
+        ${r.isMember ? `<a class="btn" href="Room.html?id=${r.id}">Open chat</a>`
+          : r.full ? `<button class="btn" disabled>Room full</button>`
+          : `<button class="btn" data-join="${r.id}">Join room</button>`}
+      </div>
+    </div>`).join("") : '<div class="empty">No rooms yet. Create the first one!</div>';
+}
+
+document.addEventListener("click", async (e) => {
+  const id = e.target.dataset && e.target.dataset.join;
+  if (!id) return;
+  e.target.disabled = true;
+  const d = await api("/rooms/" + id + "/join", { method: "POST", body: "{}" });
+  if (d.success) location.href = "Room.html?id=" + id; else { say(d.message || "Could not join.", true); e.target.disabled = false; load(); }
+});
+$("newBtn").onclick = () => $("form").classList.toggle("show");
+$("cancelBtn").onclick = () => $("form").classList.remove("show");
+$("saveBtn").onclick = async () => {
+  $("saveBtn").disabled = true;
+  const d = await api("/rooms", { method: "POST", body: JSON.stringify({
+    name: $("fName").value, destination: $("fDest").value, startDate: $("fDate").value,
+    maxMembers: Number($("fMax").value), description: $("fDesc").value, womenOnly: $("fWomen").checked }) });
+  $("saveBtn").disabled = false;
+  if (d.success) location.href = "Room.html?id=" + d.room.id; else say(d.message || "Could not create room.", true);
+};
+$("tAll").onclick = () => { mine = false; $("tAll").classList.add("on"); $("tMine").classList.remove("on"); load(); };
+$("tMine").onclick = () => { mine = true; $("tMine").classList.add("on"); $("tAll").classList.remove("on"); load(); };
+let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
+load();
+</script>
+</body>
+</html>

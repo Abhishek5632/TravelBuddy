@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Safety | TravelBuddy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Poppins',sans-serif;background:#f4f9f9;color:#2D3436;line-height:1.55}
+.navbar{background:#fff;position:fixed;top:0;width:100%;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.nav{max-width:900px;margin:0 auto;padding:0 16px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav a{color:#00BFA6;font-weight:700;font-size:1.5rem;text-decoration:none}
+.nav span a{font-size:.95rem;color:#2D3436;font-weight:500;margin-left:16px}
+.hero{background:linear-gradient(135deg,#00BFA6,#FDCB6E);padding:100px 16px 50px;text-align:center;color:#fff;border-bottom-left-radius:36px;border-bottom-right-radius:36px}
+.hero h1{font-size:2rem}.hero p{opacity:.95;max-width:560px;margin:6px auto 0}
+.wrap{max-width:760px;margin:-26px auto 60px;padding:0 14px}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 25px rgba(0,0,0,.08);padding:20px;margin-bottom:18px}
+h2{font-size:1.1rem;margin-bottom:10px}
+label{display:block;font-size:.82rem;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;padding:10px 12px;border:1px solid #d9e2e2;border-radius:10px;font:inherit}
+input:focus,select:focus{outline:2px solid #00BFA6;border-color:transparent}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.btn{background:#00BFA6;color:#fff;border:0;padding:11px 20px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:#fff;color:#00796b;border:1px solid #00BFA6}
+.btn.danger{background:#fff;color:#c62828;border:1px solid #c62828}
+.btn:disabled{opacity:.6;cursor:wait}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:.78rem;font-weight:700;background:#e0f7f3;color:#00796b}
+.pill.warn{background:#fff3cd;color:#8a6100}.pill.bad{background:#ffe0e0;color:#c62828}
+.stat{display:flex;justify-content:space-between;padding:4px 0;font-size:.92rem;border-bottom:1px solid #eef3f3}
+.stat span:first-child{color:#636e72}
+.linkbox{display:flex;gap:8px;margin-top:8px}
+.linkbox input{font-size:.8rem}
+.note{font-size:.8rem;color:#636e72;margin-top:8px}
+.err{background:#ffe9e9;color:#b00020;padding:10px 12px;border-radius:10px;margin-top:10px;display:none}
+.hidden{display:none}
+/* SOS */
+#sosCard{text-align:center}
+#sos{position:relative;width:170px;height:170px;border-radius:50%;border:0;background:#d32f2f;color:#fff;font:700 2rem Poppins,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(211,47,47,.45);overflow:hidden;user-select:none;touch-action:none;margin:8px auto}
+#sos small{display:block;font-size:.72rem;font-weight:500;opacity:.9}
+#sosFill{position:absolute;left:0;bottom:0;width:100%;height:0;background:rgba(0,0,0,.28)}
+#sosOut{display:none;text-align:left;border:2px solid #d32f2f;border-radius:14px;padding:14px;margin-top:14px;background:#fff5f5}
+#sosOut h3{color:#c62828;margin-bottom:6px}
+</style>
+<script src="navbar.js" defer onerror="document.body.insertAdjacentHTML('afterbegin','<div style=&quot;position:fixed;top:0;left:0;right:0;z-index:9999;background:#d32f2f;color:#fff;padding:14px;text-align:center;font:600 14px sans-serif&quot;>navbar.js was not found. Copy it into the public/ folder and refresh.</div>')"></script>
+<style id="navbar-theme">
+        .tbn{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)!important;box-shadow:0 6px 25px rgba(0,0,0,.15)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important}
+        .tbn-logo{color:#fff!important;font-size:1.9rem!important}
+        .tbn-link,.tbn-me,.tbn-login{color:#fff!important}
+        .tbn-link:hover,.tbn-item.open>.tbn-link{background:none!important;opacity:.85}
+        .tbn-link.active{box-shadow:inset 0 -3px 0 #fff!important}
+        .tbn-ai{background:rgba(255,255,255,.2)!important}
+        .tbn-badge{background:#FDCB6E!important;color:#5d4300!important}
+        .tbn-sos{background:#fff!important;color:#d32f2f!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+        .tbn-sos:hover,.tbn-sos.active{background:#d32f2f!important;color:#fff!important}
+        .tbn-signup{background:#fff!important;color:#00897b!important;box-shadow:0 3px 12px rgba(0,0,0,.15)!important}
+        .tbn-me img{border:2px solid #fff!important;width:42px!important;height:42px!important}
+        .tbn-me:hover,.tbn-item.open>.tbn-me{background:none!important}
+        .tbn-dd:hover{background:linear-gradient(135deg,#00BFA6,#FDCB6E)!important;color:#fff!important}
+        .tbn-burger span,.tbn-burger::before,.tbn-burger::after{background:#fff!important}
+        .tbn-drawer{top:72px!important}
+    </style>
+</head>
+<body>
+
+
+<header class="hero">
+  <h1>🛡️ Trip Safety</h1>
+  <p>Share your live location with people you trust, hold a button for SOS, and set a check-in timer that alerts them if you go quiet.</p>
+</header>
+
+<main class="wrap">
+
+  <section class="card hidden" id="geoHelp" style="border:2px solid #f5a623;background:#fffaf0">
+    <h2>📍 We can't read your location yet</h2>
+    <p id="geoMsg"></p>
+    <ul id="geoTips" style="margin:10px 0 0 20px;font-size:.9rem"></ul>
+    <div class="row">
+      <button class="btn ghost" id="retryGeo" type="button">Try again</button>
+      <button class="btn ghost" id="manualGeo" type="button">Send a test location instead</button>
+    </div>
+    <p class="note">Phones with GPS work best. The test location option is for trying the feature on a laptop.</p>
+  </section>
+
+  <!-- SOS -->
+  <section class="card" id="sosCard">
+    <h2>🚨 Emergency SOS</h2>
+    <button id="sos" aria-label="Hold for two seconds to send SOS"><div id="sosFill"></div><span style="position:relative">SOS<small>hold 2 seconds</small></span></button>
+    <p class="note">Sends your exact location to your contacts and opens one-tap calling. Hold, don't tap, so it can't fire by accident.</p>
+
+    <div id="sosOut">
+      <h3>SOS triggered</h3>
+      <p id="sosStatus"></p>
+      <div class="row">
+        <a class="btn" style="background:#c62828" href="tel:112">📞 Call 112</a>
+        <a class="btn ghost" id="smsBtn" href="#">✉️ SMS contact</a>
+        <a class="btn ghost" id="waBtn" href="#" target="_blank" rel="noopener">WhatsApp contact</a>
+        <button class="btn ghost" id="safeBtn" type="button">I'm safe — cancel SOS</button>
+      </div>
+      <p class="note">With weak signal, a plain SMS or call often goes through when mobile data doesn't. If you're hurt, stay where you are and keep this phone charged.</p>
+    </div>
+  </section>
+
+  <!-- Contacts (used by both sharing and SOS) -->
+  <section class="card">
+    <h2>👥 Who should be told?</h2>
+    <div class="two">
+      <div><label for="c1">Contact email 1</label><input id="c1" type="email" placeholder="parent@example.com"></div>
+      <div><label for="c2">Contact email 2</label><input id="c2" type="email" placeholder="friend@example.com"></div>
+    </div>
+    <div class="two">
+      <div><label for="c3">Contact email 3</label><input id="c3" type="email"></div>
+      <div><label for="phone">Emergency contact phone (for SMS/WhatsApp)</label><input id="phone" type="tel" placeholder="+91 98xxxxxxxx"></div>
+    </div>
+    <p class="note">Emails are sent when you start sharing and if you press SOS or miss a check-in. They're saved on this device only, and only if you keep the box ticked: <label style="display:inline;font-weight:500"><input type="checkbox" id="remember" checked style="width:auto"> remember</label></p>
+  </section>
+
+  <!-- Start sharing -->
+  <section class="card" id="startCard">
+    <h2>📍 Share my live location</h2>
+    <div class="two">
+      <div><label for="label">Trip name (optional)</label><input id="label" maxlength="80" placeholder="e.g. Kasol camping"></div>
+      <div><label for="hours">Share for</label>
+        <select id="hours"><option value="2">2 hours</option><option value="6">6 hours</option><option value="12" selected>12 hours</option><option value="24">24 hours</option><option value="48">2 days</option></select></div>
+    </div>
+    <label for="checkin">Check-in timer</label>
+    <select id="checkin">
+      <option value="0">None</option><option value="60">Alert contacts if I'm not back in 1 hour</option><option value="120">… 2 hours</option>
+      <option value="240">… 4 hours</option><option value="480">… 8 hours</option><option value="720">… 12 hours</option>
+    </select>
+    <div class="row"><button class="btn" id="startBtn" type="button">Start sharing</button></div>
+    <p class="note">Your browser will ask for location permission. Anyone with the link can see where you are until it expires or you stop. You can stop any time.</p>
+    <div class="err" id="startErr"></div>
+  </section>
+
+  <!-- Active -->
+  <section class="card hidden" id="activeCard">
+    <h2>📡 Sharing live <span class="pill" id="netPill">starting…</span></h2>
+    <div class="stat"><span>Last sent</span><b id="lastSent">—</b></div>
+    <div class="stat"><span>Accuracy</span><b id="acc">—</b></div>
+    <div class="stat"><span>Battery</span><b id="bat">—</b></div>
+    <div class="stat"><span>Link expires</span><b id="exp">—</b></div>
+    <div class="stat" id="ckStat"><span>Check-in due</span><b id="ckDue">—</b></div>
+
+    <label>Link for your contacts</label>
+    <div class="linkbox"><input id="link" readonly><button class="btn ghost" id="copy" type="button">Copy</button></div>
+    <p class="note hidden" id="localWarn" style="color:#b36b00">⚠️ This link starts with <b>localhost</b>, so it only opens on this computer. Contacts on other devices need your deployed site address (set <code>PUBLIC_URL</code> on the server).</p>
+    <div class="row">
+      <a class="btn ghost" id="wa" target="_blank" rel="noopener" href="#">Share on WhatsApp</a>
+      <a class="btn ghost" id="sms" href="#">Share by SMS</a>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="back" type="button">✅ I'm back safe (clear timer)</button>
+      <select id="extend" style="width:auto"><option value="">Set / extend timer…</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option></select>
+      <button class="btn danger" id="stop" type="button">Stop sharing</button>
+    </div>
+    <p class="note">⚠️ Keep this page open — phones pause web pages in the background. The screen is kept awake while sharing, which uses battery. If you lose signal, your last position stays visible and updates resume automatically when you're back in coverage.</p>
+  </section>
+
+  <p class="note" style="text-align:center">TravelBuddy safety tools help your people find you faster — they don't replace emergency services. Call <b>112</b> in India, tell someone your route, and carry a power bank.</p>
+</main>
+
+<script>
+const token = localStorage.getItem("token");
+if (!token) { alert("Please log in first."); location.href = "signin.html"; }
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+async function api(path, body, method = "POST") {
+  const res = await fetch("/api" + path, {
+    method, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: method === "GET" ? undefined : JSON.stringify(body || {})
+  });
+  if (res.status === 401 || res.status === 403) { localStorage.removeItem("token"); location.href = "signin.html"; throw new Error("auth"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data.success === false) { const e = new Error(data.message || "Request failed"); e.status = res.status; throw e; }
+  return data;
+}
+
+// ---------- saved contacts ----------
+(function restore() {
+  const saved = store.get("tb_safety_contacts", {});
+  ["c1", "c2", "c3", "phone"].forEach((id) => { if (saved[id]) $(id).value = saved[id]; });
+  if (!saved.phone) {
+    const u = store.get("user", {});
+    if (u.emergencyContact?.phone) $("phone").value = u.emergencyContact.phone;
+  }
+})();
+function contacts() { return ["c1", "c2", "c3"].map((i) => $(i).value.trim()).filter(Boolean); }
+function saveContacts() {
+  if ($("remember").checked) store.set("tb_safety_contacts", { c1: $("c1").value, c2: $("c2").value, c3: $("c3").value, phone: $("phone").value });
+  else store.del("tb_safety_contacts");
+}
+["c1", "c2", "c3", "phone", "remember"].forEach((i) => $(i).addEventListener("change", saveContacts));
+
+// ---------- GPS ----------
+let watchId = null, pos = null, geoCode = 0, lowAcc = false;
+
+function geoOpts() {
+  return lowAcc
+    ? { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 }   // Wi-Fi / network based (laptops)
+    : { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 };   // real GPS (phones)
+}
+function gotFix(p) {
+  pos = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy, at: Date.now() };
+  geoCode = 0; $("geoHelp").classList.add("hidden");
+}
+function geoFailed(e) {
+  geoCode = e && e.code ? e.code : 2;
+  if (geoCode !== 1 && !lowAcc) { lowAcc = true; stopGPS(); startGPS(); return; }   // retry once with network location
+  showGeoHelp(geoCode);
+}
+function startGPS() {
+  if (watchId !== null) return;
+  if (!navigator.geolocation) { geoCode = 4; showGeoHelp(4); return; }
+  watchId = navigator.geolocation.watchPosition(gotFix, geoFailed, geoOpts());
+}
+function stopGPS() { if (watchId !== null) navigator.geolocation.clearWatch(watchId); watchId = null; }
+
+function showGeoHelp(code) {
+  const brave = !!navigator.brave;
+  const msg = {
+    1: "Location permission is blocked for this site.",
+    2: "This device could not work out where it is.",
+    3: "Finding your location took too long.",
+    4: "This browser does not support location."
+  }[code] || "Location is not available.";
+  const tips = code === 1
+    ? ["Click the 🔒 icon at the left of the address bar → set Location to Allow → reload this page.",
+       "On a Mac also check System Settings → Privacy & Security → Location Services → turn on for your browser."]
+    : [(brave ? "Brave blocks Google's location service by default: open brave://settings/privacy and turn on “Use Google services for geolocation”, then restart Brave. " : "") +
+       "On a Mac: System Settings → Privacy & Security → Location Services → turn on for your browser.",
+       "Laptops have no GPS and may be inaccurate or fail. Open this page on your phone (needs the https:// address of your deployed site) for real GPS.",
+       "Connect to Wi-Fi if you are on a wired connection, or move near a window / outdoors."];
+  $("geoMsg").textContent = msg;
+  $("geoTips").innerHTML = tips.map((t) => "<li>" + t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + "</li>").join("");
+  $("geoHelp").classList.remove("hidden");
+}
+$("retryGeo").addEventListener("click", () => { lowAcc = false; stopGPS(); startGPS(); sendLoc(); });
+$("manualGeo").addEventListener("click", () => {
+  const v = prompt("Paste coordinates as  latitude, longitude  (in Google Maps right-click a point and click the numbers to copy).\nExample: 32.0100, 77.3100");
+  if (!v) return;
+  const m = v.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) { alert("Could not read those coordinates."); return; }
+  pos = { lat: +m[1], lng: +m[2], accuracy: null, at: Date.now() };
+  $("geoHelp").classList.add("hidden");
+  if (sharing) sendLoc();
+});
+
+function getFix(maxAgeMs = 60000) {
+  return new Promise((resolve) => {
+    if (pos && Date.now() - pos.at < maxAgeMs) return resolve(pos);
+    if (!navigator.geolocation) return resolve(pos);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { gotFix(p); resolve(pos); },
+      () => resolve(pos),                              // fall back to last known fix
+      { enableHighAccuracy: !lowAcc, timeout: 10000, maximumAge: 30000 }
+    );
+  });
+}
+
+async function batteryPct() {
+  try { const b = await navigator.getBattery(); return Math.round(b.level * 100); } catch (e) { return null; }
+}
+
+// ---------- wake lock ----------
+let wake = null;
+async function keepAwake() { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) {} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && sharing) keepAwake(); });
+
+// ---------- sharing ----------
+let sharing = null, sendTimer = null, lastOk = 0, lastBat = null;
+
+function showActive(s) {
+  sharing = s;
+  $("startCard").classList.add("hidden"); $("activeCard").classList.remove("hidden");
+  $("link").value = s.url;
+  $("localWarn").classList.toggle("hidden", !/^(localhost|127\.|192\.168\.|10\.)/.test(new URL(s.url).hostname));
+  const text = encodeURIComponent("Follow my live location: " + s.url);
+  $("wa").href = "https://wa.me/?text=" + text;
+  $("sms").href = "sms:?&body=" + text;
+  $("exp").textContent = new Date(s.expiresAt).toLocaleString();
+  renderCheckin();
+  startGPS(); keepAwake();
+  clearInterval(sendTimer); sendTimer = setInterval(sendLoc, 15000); sendLoc();
+  if (s.sos?.active) showSosPanel("SOS is active for this share.");
+}
+
+function renderCheckin() {
+  const c = sharing?.checkin;
+  $("ckStat").style.display = c ? "flex" : "none";
+  if (c) $("ckDue").textContent = new Date(c.dueAt).toLocaleString();
+}
+
+async function sendLoc() {
+  if (!sharing) return;
+  const fix = await getFix(20000);
+  if (!fix) { setNet("warn", "no location yet"); showGeoHelp(geoCode || 2); return; }
+  lastBat = await batteryPct();
+  try {
+    const r = await api("/live-share/update", { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, battery: lastBat });
+    lastOk = Date.now();
+    setNet("", "sending");
+    $("lastSent").textContent = new Date().toLocaleTimeString();
+    $("acc").textContent = fix.accuracy != null ? "±" + Math.round(fix.accuracy) + " m" : "—";
+    $("bat").textContent = lastBat != null ? lastBat + "%" : "n/a";
+    if (r.sos && !$("sosOut").style.display.includes("block")) showSosPanel("SOS is active.");
+  } catch (e) {
+    if (e.message === "auth") return;
+    if (e.status === 404) { sharing = null; $("activeCard").classList.add("hidden"); $("startCard").classList.remove("hidden"); return; }
+    setNet("bad", "no signal — will keep retrying");
+  }
+}
+function setNet(cls, text) { const p = $("netPill"); p.className = "pill " + cls; p.textContent = text; }
+window.addEventListener("online", () => { sendLoc(); retryPendingSos(); });
+
+$("startBtn").addEventListener("click", async () => {
+  const err = $("startErr"); err.style.display = "none";
+  $("startBtn").disabled = true; saveContacts();
+  try {
+    startGPS();
+    const r = await api("/live-share/start", {
+      hours: Number($("hours").value), label: $("label").value, contacts: contacts(),
+      checkinMinutes: Number($("checkin").value) || undefined
+    });
+    showActive(r.share);
+    if (contacts().length && !r.emailed) {
+      err.textContent = "Sharing started. Emails could not be sent from the server — please send the link with the WhatsApp/SMS buttons below.";
+      err.style.display = "block";
+    }
+  } catch (e) { if (e.message !== "auth") { err.textContent = e.message; err.style.display = "block"; } }
+  finally { $("startBtn").disabled = false; }
+});
+
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("link").value); $("copy").textContent = "Copied ✓"; }
+  catch (e) { $("link").select(); }
+  setTimeout(() => ($("copy").textContent = "Copy"), 1500);
+});
+
+$("stop").addEventListener("click", async () => {
+  if (!confirm("Stop sharing your location? Your contacts will no longer see you.")) return;
+  try { await api("/live-share/stop"); } catch (e) {}
+  clearInterval(sendTimer); stopGPS(); try { wake?.release(); } catch (e) {}
+  sharing = null; $("activeCard").classList.add("hidden"); $("startCard").classList.remove("hidden");
+});
+
+$("back").addEventListener("click", async () => {
+  try { await api("/live-share/checkin/done"); sharing.checkin = null; renderCheckin(); } catch (e) { alert(e.message); }
+});
+$("extend").addEventListener("change", async () => {
+  const m = Number($("extend").value); if (!m) return;
+  try { const r = await api("/live-share/checkin", { minutes: m }); sharing.checkin = r.checkin; renderCheckin(); }
+  catch (e) { alert(e.message); }
+  $("extend").value = "";
+});
+
+// ---------- SOS ----------
+const sosBtn = $("sos"), fill = $("sosFill");
+let holdStart = 0, holdRaf = 0, holding = false;
+
+function holdTick() {
+  if (!holding) return;
+  const p = Math.min(1, (performance.now() - holdStart) / 2000);
+  fill.style.height = p * 100 + "%";
+  if (p >= 1) { holding = false; fill.style.height = "0"; navigator.vibrate?.(200); triggerSos(); return; }
+  holdRaf = requestAnimationFrame(holdTick);
+}
+function holdStartFn(e) { e.preventDefault(); startGPS(); holding = true; holdStart = performance.now(); holdRaf = requestAnimationFrame(holdTick); }
+function holdCancel() { holding = false; cancelAnimationFrame(holdRaf); fill.style.height = "0"; }
+sosBtn.addEventListener("pointerdown", holdStartFn);
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => sosBtn.addEventListener(ev, holdCancel));
+sosBtn.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && !holding) holdStartFn(e); });
+sosBtn.addEventListener("keyup", holdCancel);
+
+function showSosPanel(status) {
+  $("sosOut").style.display = "block"; $("sosStatus").textContent = status;
+  const p = $("phone").value.trim();
+  const where = pos ? `https://www.google.com/maps?q=${pos.lat},${pos.lng}` : "(location unavailable)";
+  const msg = encodeURIComponent(`SOS! I need help. My location: ${where}${sharing ? "  Live: " + sharing.url : ""}`);
+  $("smsBtn").href = `sms:${p}?&body=${msg}`;
+  const digits = p.replace(/\D/g, "");
+  const wa = digits.length === 10 ? "91" + digits : digits;
+  $("waBtn").href = `https://wa.me/${wa}?text=${msg}`;
+  $("sosOut").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function triggerSos() {
+  saveContacts();
+  showSosPanel("Getting your exact location…");
+  const fix = await getFix(15000);
+  if (!fix) {
+    $("sosStatus").textContent = "Could not get a GPS fix. Call 112 now or SMS your contact — describe your surroundings.";
+    return;
+  }
+  const payload = { lat: fix.lat, lng: fix.lng, accuracy: fix.accuracy, battery: await batteryPct(), contacts: contacts(), note: "" };
+  showSosPanel("Sending alert…");
+  try {
+    const r = await api("/live-share/sos", payload);
+    store.del("tb_pending_sos");
+    $("sosStatus").textContent = r.contacts
+      ? (r.emailed ? `Alert emailed to ${r.contacts} contact(s) with your location. ` : "Alert recorded, but email could not be sent — use SMS / WhatsApp / call below. ")
+      : "Alert recorded. You added no contact emails, so use SMS / WhatsApp / call below. ";
+    if (!sharing) { try { const m = await api("/live-share/me", null, "GET"); if (m.share) showActive(m.share); } catch (e) {} }
+  } catch (e) {
+    if (e.message === "auth") return;
+    store.set("tb_pending_sos", payload);
+    $("sosStatus").textContent = "No signal — the alert is saved and will be sent automatically the moment you're back online. Call 112 or send the SMS below now (SMS works with weak signal).";
+    clearInterval(retryTimer); retryTimer = setInterval(retryPendingSos, 10000);
+  }
+}
+
+let retryTimer = null;
+async function retryPendingSos() {
+  const p = store.get("tb_pending_sos", null); if (!p) return clearInterval(retryTimer);
+  const fix = pos && Date.now() - pos.at < 60000 ? pos : null;
+  if (fix) { p.lat = fix.lat; p.lng = fix.lng; p.accuracy = fix.accuracy; }
+  try {
+    await api("/live-share/sos", p); store.del("tb_pending_sos"); clearInterval(retryTimer);
+    $("sosStatus").textContent = "Alert delivered ✓ — your contacts have your location. Stay where you are if it is safe.";
+  } catch (e) { /* keep trying */ }
+}
+if (store.get("tb_pending_sos", null)) { retryTimer = setInterval(retryPendingSos, 10000); retryPendingSos(); showSosPanel("An SOS from earlier is still waiting to be delivered…"); }
+
+$("safeBtn").addEventListener("click", async () => {
+  store.del("tb_pending_sos"); clearInterval(retryTimer);
+  try { await api("/live-share/sos/cancel"); } catch (e) {}
+  $("sosOut").style.display = "none";
+});
+
+// resume an active share after reload
+(async () => {
+  try { const r = await api("/live-share/me", null, "GET"); if (r.share) showActive(r.share); } catch (e) {}
+})();
+</script>
+</body>
+</html>

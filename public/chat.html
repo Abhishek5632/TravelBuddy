@@ -170,6 +170,8 @@ button:hover{opacity:0.85;}
   const msgInput = document.getElementById("msgInput");
   const sendBtn = document.getElementById("sendBtn");
 
+  let shown = 0;
+
   function addMessage(text, sender, time){
 
     const div = document.createElement("div");
@@ -183,6 +185,7 @@ button:hover{opacity:0.85;}
       `<span class="time">${new Date(time).toLocaleString()}</span>`;
 
     messagesBox.appendChild(div);
+    shown = messagesBox.children.length;
 
     messagesBox.scrollTop =
       messagesBox.scrollHeight;
@@ -204,7 +207,7 @@ button:hover{opacity:0.85;}
     try {
 
       const res = await fetch(
-        `${baseURL}/api/get-chat?user2=${encodeURIComponent(to)}`,
+        `${baseURL}/api/get-chat?user1=${encodeURIComponent(myEmail)}&user2=${encodeURIComponent(to)}`,
         {
           method: "GET",
           headers: {
@@ -256,6 +259,20 @@ button:hover{opacity:0.85;}
   }
 
   await loadChat();
+
+  // Messages are saved in the database, so they are never lost if the other
+  // person is offline. This light poll also shows new ones without a refresh.
+  setInterval(async () => {
+    try {
+      const r = await fetch(`${baseURL}/api/get-chat?user1=${encodeURIComponent(myEmail)}&user2=${encodeURIComponent(to)}`, { headers: { "Authorization": `Bearer ${token}` } });
+      const d = await r.json();
+      if (d.success && d.messages.length !== shown) {
+        messagesBox.innerHTML = "";
+        d.messages.forEach(m => addMessage(m.text, m.sender, m.time));
+        shown = d.messages.length;
+      }
+    } catch (e) {}
+  }, 5000);
 
   sendBtn.onclick = sendMessage;
 

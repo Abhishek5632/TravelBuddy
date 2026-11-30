@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="origin"><!-- OpenStreetMap tiles are blocked (403) without a Referer; "origin" sends only the site address, never the ?t= token -->
+<title>Live Location | TravelBuddy</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;height:100vh;display:flex;flex-direction:column}
+header{background:#00BFA6;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:1.1rem}
+#chip{padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:700;background:#fff;color:#00796b;white-space:nowrap}
+#chip.stale{color:#b36b00}#chip.ended{color:#666}#chip.sos{background:#d32f2f;color:#fff}
+#banner{display:none;padding:12px 16px;font-weight:600}
+#banner.sos{display:block;background:#d32f2f;color:#fff}
+#banner.warn{display:block;background:#fff3cd;color:#7a5200}
+#map{flex:1;min-height:240px}
+.panel{background:#fff;padding:14px 16px;box-shadow:0 -4px 16px rgba(0,0,0,.08);font-size:.95rem}
+.row{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.row span:first-child{color:#636e72}
+.actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;text-align:center;padding:10px;border-radius:10px;font-weight:600;text-decoration:none;background:#00BFA6;color:#fff}
+.btn.red{background:#d32f2f}.btn.ghost{background:#fff;color:#00796b;border:1px solid #00BFA6}
+#msg{display:none;margin:auto;max-width:420px;padding:40px 20px;text-align:center}
+</style>
+</head>
+<body>
+<header><b id="title">Live location</b><span id="chip">Loading…</span></header>
+<div id="banner"></div>
+<div id="msg"></div>
+<div id="map"></div>
+<div class="panel" id="panel">
+  <div class="row"><span>Last update</span><b id="seen">—</b></div>
+  <div class="row"><span>Accuracy</span><b id="acc">—</b></div>
+  <div class="row"><span>Battery</span><b id="bat">—</b></div>
+  <div class="row" id="ckRow" style="display:none"><span>Check-in due</span><b id="ck">—</b></div>
+  <div class="actions">
+    <a class="btn" id="gmaps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+    <a class="btn red" href="tel:112">Call 112</a>
+  </div>
+  <p style="font-size:.78rem;color:#777;margin-top:8px">No updates for a while can simply mean no mobile signal (hills, forests). If you are worried and cannot reach them, call 112 and share the location above.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const token = new URLSearchParams(location.search).get("t") || "";
+let map, marker, trailLine, firstFit = true;
+
+function ago(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  if (s < 60) return s + " sec ago";
+  if (s < 3600) return Math.round(s / 60) + " min ago";
+  return Math.floor(s / 3600) + " h " + Math.round((s % 3600) / 60) + " min ago";
+}
+
+function fail(text) {
+  $("map").style.display = "none"; $("panel").style.display = "none";
+  $("msg").style.display = "block"; $("msg").textContent = text;
+  $("chip").textContent = "Ended"; $("chip").className = "ended";
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/api/track/" + encodeURIComponent(token), { cache: "no-store" });
+    if (res.status === 404) return fail("This link is not valid.");
+    if (res.status === 429) return;                 // slow down, try next tick
+    const d = await res.json();
+    if (!d.success) return;
+    if (d.ended) return fail((d.name || "This person") + " stopped sharing, or the link expired.");
+
+    $("title").textContent = d.name + (d.label ? " · " + d.label : "");
+    document.title = d.name + " · Live location";
+
+    const banner = $("banner"), chip = $("chip");
+    banner.className = ""; banner.textContent = "";
+    if (d.sos) {
+      banner.className = "sos";
+      banner.textContent = "🚨 SOS pressed " + ago(Date.now() - new Date(d.sos.at)) + (d.sos.note ? " — “" + d.sos.note + "”" : "") + ". Try calling them now.";
+      chip.textContent = "SOS"; chip.className = "sos";
+    } else if (d.checkin && d.checkin.overdue) {
+      banner.className = "warn";
+      banner.textContent = "⚠️ " + d.name + " missed their check-in time. Try calling them.";
+      chip.textContent = "Overdue"; chip.className = "stale";
+    } else if (d.stale) {
+      chip.textContent = d.last ? "No recent update" : "Waiting for location"; chip.className = "stale";
+      if (!d.last) {
+        banner.className = "warn";
+        banner.textContent = "No location received yet. " + d.name + " needs to keep the TravelBuddy Safety page open and allow location access. This page updates by itself every 10 seconds.";
+      }
+    } else { chip.textContent = "Live"; chip.className = ""; }
+
+    if (d.last) {
+      $("seen").textContent = ago(Date.now() - new Date(d.last.at));
+      $("acc").textContent = d.last.acc != null ? "±" + d.last.acc + " m" : "—";
+      $("bat").textContent = d.last.battery != null ? d.last.battery + "%" : "—";
+      $("gmaps").href = "https://www.google.com/maps?q=" + d.last.lat + "," + d.last.lng;
+      draw(d);
+    }
+    $("ckRow").style.display = d.checkin ? "flex" : "none";
+    if (d.checkin) $("ck").textContent = new Date(d.checkin.dueAt).toLocaleString();
+  } catch (e) { /* offline: keep showing the last data */ }
+}
+
+function draw(d) {
+  if (!window.L) return;
+  const pos = [d.last.lat, d.last.lng];
+  if (!map) {
+    map = L.map("map").setView(pos, 15);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  }
+  marker ? marker.setLatLng(pos) : (marker = L.marker(pos).addTo(map));
+  trailLine && trailLine.remove();
+  if (d.trail.length > 1) trailLine = L.polyline(d.trail, { color: "#00BFA6", weight: 4 }).addTo(map);
+  if (firstFit) { map.setView(pos, 15); firstFit = false; }
+}
+
+if (!/^[a-f0-9]{32}$/.test(token)) fail("This link is not valid.");
+else { poll(); setInterval(poll, 10000); }
+</script>
+</body>
+</html>

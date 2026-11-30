@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip Room | TravelBuddy</title>
+<script src="navbar.js" defer></script>
+<style id="navbar-theme">
+        .tbn{background:linear-gradient(135deg,#00BFA6,#00D2A6,#00E3A0)!important;box-shadow:0 6px 25px rgba(0,0,0,.15)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;height:72px!important}
+        .tbn-logo{color:#fff!important;font-size:1.9rem!important}
+        .tbn-link,.tbn-me,.tbn-login{color:#fff!important}
+        .tbn-link:hover,.tbn-item.open>.tbn-link{background:none!important;opacity:.85}
+        .tbn-link.active{box-shadow:inset 0 -3px 0 #fff!important}
+        .tbn-ai{background:rgba(255,255,255,.2)!important}
+        .tbn-badge{background:#FDCB6E!important;color:#5d4300!important}
+        .tbn-sos{background:#fff!important;color:#d32f2f!important;border:0!important;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+        .tbn-sos:hover,.tbn-sos.active{background:#d32f2f!important;color:#fff!important}
+        .tbn-signup{background:#fff!important;color:#00897b!important;box-shadow:0 3px 12px rgba(0,0,0,.15)!important}
+        .tbn-me img{border:2px solid #fff!important;width:42px!important;height:42px!important}
+        .tbn-me:hover,.tbn-item.open>.tbn-me{background:none!important}
+        .tbn-dd:hover{background:linear-gradient(135deg,#00BFA6,#FDCB6E)!important;color:#fff!important}
+        .tbn-burger span,.tbn-burger::before,.tbn-burger::after{background:#fff!important}
+        .tbn-drawer{top:72px!important}
+    </style>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f9f9;color:#2D3436;padding-top:72px;height:100vh;display:flex;flex-direction:column}
+.top{background:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06);flex-wrap:wrap}
+.top h2{font-size:1.1rem}.top small{color:#636e72}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;background:#00BFA6;color:#fff;text-decoration:none;font-size:.9rem}
+.btn.ghost{background:#fff;color:#c62828;border:1px solid #c62828}.btn.mem{background:#fff;color:#00796b;border:1px solid #00BFA6}
+.main{flex:1;display:flex;min-height:0}
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+#msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);word-wrap:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:#00BFA6;color:#fff}
+.m b{display:block;font-size:.75rem;color:#00796b;margin-bottom:2px}.m.me b{display:none}
+.m i{display:block;font-size:.68rem;opacity:.65;font-style:normal;margin-top:3px}
+.send{display:flex;gap:8px;padding:10px 12px;background:#fff;border-top:1px solid #e3eeee}
+.send input{flex:1;padding:11px 12px;border:1px solid #cfe3e1;border-radius:10px;font:inherit;min-width:0}
+aside{width:230px;background:#fff;border-left:1px solid #e3eeee;padding:14px;overflow-y:auto;display:none}
+aside.show{display:block}aside h4{margin-bottom:8px}aside div{padding:5px 0;font-size:.92rem}.rq{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}.rq button{border:0;border-radius:8px;padding:5px 9px;font-weight:700;cursor:pointer;color:#fff;background:#00BFA6}.rq button.no{background:#d32f2f}#memBtn.badge::after{content:" •";color:#d32f2f}
+#status{font-size:.78rem;padding:4px 16px;color:#b36b00;display:none}
+@media(max-width:700px){aside{position:fixed;right:0;top:72px;bottom:0;box-shadow:-4px 0 16px rgba(0,0,0,.15)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><h2 id="title">Trip room</h2><small id="info"></small></div>
+  <div style="display:flex;gap:8px"><button class="btn mem" id="memBtn">👥 Members</button><button class="btn ghost" id="leaveBtn">Leave</button><a class="btn mem" href="trip-Rooms.html">All rooms</a></div>
+</div>
+<div id="status">Reconnecting…</div>
+<div class="main">
+  <div class="chat">
+    <div id="msgs"></div>
+    <form class="send" id="f"><input id="txt" maxlength="1000" autocomplete="off" placeholder="Message the group…"><button class="btn">Send</button></form>
+  </div>
+  <aside id="side"><div id="reqBox" style="display:none"><h4>Join requests</h4><div id="reqs"></div><hr style="margin:10px 0;border:0;border-top:1px solid #e3eeee"></div><h4>Members</h4><div id="members"></div></aside>
+</div>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const roomId = new URLSearchParams(location.search).get("id") || "";
+  const token = localStorage.getItem("token");
+  let me = ""; try { me = String(JSON.parse(localStorage.getItem("user") || "{}").email || "").toLowerCase(); } catch (e) {}
+  if (!token) { alert("Please login first"); location.href = "signin.html"; return; }
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  function add(m) {
+    const d = document.createElement("div");
+    d.className = "m" + (m.sender === me ? " me" : "");
+    d.innerHTML = "<b>" + esc(m.name) + "</b>" + esc(m.text) + "<i>" + new Date(m.time).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }) + "</i>";
+    const box = $("msgs"); const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    box.appendChild(d); if (atEnd || m.sender === me) box.scrollTop = box.scrollHeight;
+  }
+
+  const r = await fetch("/api/rooms/" + encodeURIComponent(roomId), { headers: { Authorization: "Bearer " + token } });
+  const d = await r.json().catch(() => ({}));
+  if (!d.success) { alert(d.message || "Cannot open this room"); location.href = "trip-Rooms.html"; return; }
+  $("title").textContent = d.room.name + (d.room.womenOnly ? "  🌸 Women only" : "");
+  $("info").textContent = "📍 " + d.room.destination + (d.room.startDate ? " · " + d.room.startDate : "") + " · " + d.room.memberCount + "/" + d.room.maxMembers + " travellers";
+  $("members").innerHTML = d.members.map((m) => '<div class="rq"><span>' + esc(m.name) + (m.owner ? " ⭐" : "") + "</span>" +
+    (d.room.isOwner && !m.owner ? '<button class="no" data-rm="' + esc(m.email) + '">Remove</button>' : "") + "</div>").join("");
+  $("members").addEventListener("click", async (e) => {
+    const em = e.target.dataset && e.target.dataset.rm; if (!em) return;
+    if (!confirm("Remove this member from the room?")) return;
+    e.target.disabled = true;
+    const out = await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/members/remove", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ email: em }) }).then(async (x) => { const j = await x.json().catch(() => ({})); j._status = x.status; return j; }).catch(() => ({ _status: 0 }));
+    if (out.success) location.reload();
+    else {
+      alert(out.message || (out._status === 404 ? "The server is out of date. Restart TravelBuddy and try again." : "Could not remove (error " + out._status + ")"));
+      e.target.disabled = false;
+    }
+  });
+  d.messages.forEach(add); $("msgs").scrollTop = $("msgs").scrollHeight;
+  if (d.room.memberCount < 3) add({ sender: "", name: "TravelBuddy", text: "Share this room with friends — trip rooms work best with 3 or more travellers.", time: Date.now() });
+
+  // owner: accept / reject join requests
+  async function loadReqs() {
+    if (!d.room.isOwner) return;
+    const rr = await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/requests", { headers: { Authorization: "Bearer " + token } }).then((x) => x.json()).catch(() => null);
+    if (!rr || !rr.success) return;
+    $("reqBox").style.display = rr.requests.length ? "block" : "none";
+    $("memBtn").classList.toggle("badge", rr.requests.length > 0);
+    $("reqs").innerHTML = rr.requests.map((q) => '<div class="rq"><span>' + esc(q.name) + '</span><span><button data-a="accept" data-e="' + esc(q.email) + '">Accept</button> <button class="no" data-a="reject" data-e="' + esc(q.email) + '">Reject</button></span></div>').join("");
+  }
+  $("reqs").addEventListener("click", async (e) => {
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    e.target.disabled = true;
+    const out = await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/requests/respond", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ email: e.target.dataset.e, action: a }) }).then((x) => x.json()).catch(() => ({}));
+    if (!out.success) alert(out.message || "Could not update");
+    else if (a === "accept") location.reload();
+    loadReqs();
+  });
+  loadReqs(); setInterval(loadReqs, 15000);
+
+  const socket = io("/rooms", { auth: { token } });
+  const open = () => socket.emit("open-room", roomId, (a) => { if (!a || !a.ok) alert("Could not open the live chat"); });
+  socket.on("connect", () => { $("status").style.display = "none"; open(); });
+  socket.on("disconnect", () => { $("status").style.display = "block"; });
+  socket.on("connect_error", () => { $("status").textContent = "Cannot connect (please login again)"; $("status").style.display = "block"; });
+  socket.on("removed", () => { alert("You were removed from this room by the host."); location.href = "trip-Rooms.html"; });
+  socket.on("room-message", (m) => { if (m.roomId === roomId) add(m); });
+
+  $("f").onsubmit = (e) => {
+    e.preventDefault();
+    const text = $("txt").value.trim(); if (!text) return;
+    socket.emit("send", { roomId, text }, (a) => { if (!a || !a.ok) alert(a && a.error === "slow down" ? "You are sending too fast" : "Message not sent"); });
+    $("txt").value = "";
+  };
+  $("memBtn").onclick = () => $("side").classList.toggle("show");
+  $("leaveBtn").onclick = async () => {
+    if (!confirm("Leave this room?")) return;
+    await fetch("/api/rooms/" + encodeURIComponent(roomId) + "/leave", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: "{}" });
+    location.href = "trip-Rooms.html";
+  };
+})();
+</script>
+</body>
+</html>
